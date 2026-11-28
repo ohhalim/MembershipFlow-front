@@ -40,6 +40,20 @@ jest.mock('@/lib/hooks/useSubscription', () => ({
   useMySubscription: () => mockUseMySub(),
 }))
 
+const mockUseCoupons = jest.fn()
+jest.mock('@/lib/hooks/useCoupons', () => ({
+  useMyCoupons: () => mockUseCoupons(),
+}))
+
+const availableCoupon = {
+  id: 3,
+  discountRate: 10,
+  status: 'AVAILABLE',
+  expiresAt: '2026-12-29T00:00:00',
+  usedAt: null,
+  createdAt: '2026-11-03T09:00:00',
+}
+
 const mockPlans = [
   { id: 1, code: 'MONTHLY', name: '월간 구독', price: 10000, billingCycle: 'MONTHLY', description: '기본 기능' },
   { id: 2, code: 'ANNUAL', name: '연간 구독', price: 90000, billingCycle: 'ANNUAL', description: '모든 기능' },
@@ -49,9 +63,47 @@ describe('SubscriptionPage', () => {
   beforeEach(() => {
     mockUsePlans.mockReturnValue({ data: mockPlans, isLoading: false })
     mockUseMySub.mockReturnValue({ data: null, isLoading: false, mutate: jest.fn() })
+    mockUseCoupons.mockReturnValue({ data: [], mutate: jest.fn() })
+    mockCheckoutOpen.mockClear()
     process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN = 'test_token'
     mockCreatePaddleTransaction.mockResolvedValue({ transactionId: 'txn_test' })
     mockInitializePaddle.mockResolvedValue({ Checkout: { open: mockCheckoutOpen } })
+  })
+
+  it('사용 가능한 할인권이 있으면 할인된 최초 결제 금액으로 결제창을 연다', async () => {
+    mockUseCoupons.mockReturnValue({ data: [availableCoupon], mutate: jest.fn() })
+    mockCreatePaddleTransaction.mockResolvedValue({ transactionId: 'txn_test', discountRate: 10 })
+    render(<SubscriptionPage />)
+
+    expect(screen.getByText('출석 할인권 10%가 첫 결제에 자동 적용돼요 (2026-12-28까지)')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /월간 구독/ }))
+    expect(screen.getByText('10,000원')).toBeInTheDocument()
+    expect(screen.getByText('출석 할인권 10% 적용. 다음 결제부터는 10,000원이에요.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('checkbox', { name: /표시된 최초 결제 금액과 정기 자동결제/ }))
+    fireEvent.click(screen.getByRole('button', { name: '9,000원 결제하고 월간 구독 시작하기' }))
+
+    await waitFor(() => {
+      expect(mockCheckoutOpen).toHaveBeenCalledWith({ transactionId: 'txn_test' })
+    })
+  })
+
+  it('서버가 할인권을 적용하지 않으면 결제창을 열지 않고 바뀐 금액에 다시 동의받는다', async () => {
+    const mutateCoupons = jest.fn()
+    mockUseCoupons.mockReturnValue({ data: [availableCoupon], mutate: mutateCoupons })
+    mockCreatePaddleTransaction.mockResolvedValue({ transactionId: 'txn_test', discountRate: null })
+    render(<SubscriptionPage />)
+
+    fireEvent.click(screen.getByRole('button', { name: /월간 구독/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /표시된 최초 결제 금액과 정기 자동결제/ }))
+    fireEvent.click(screen.getByRole('button', { name: '9,000원 결제하고 월간 구독 시작하기' }))
+
+    await waitFor(() => {
+      expect(screen.getByText('최초 결제 금액이 바뀌었어요. 바뀐 금액을 확인하고 다시 동의해주세요.')).toBeInTheDocument()
+    })
+    expect(mockCheckoutOpen).not.toHaveBeenCalled()
+    expect(mutateCoupons).toHaveBeenCalled()
+    expect(screen.getByRole('checkbox', { name: /표시된 최초 결제 금액과 정기 자동결제/ })).not.toBeChecked()
+    expect(screen.getByRole('button', { name: '1만원 결제하고 월간 구독 시작하기' })).toBeDisabled()
   })
 
   it('플랜 목록을 렌더링한다', () => {

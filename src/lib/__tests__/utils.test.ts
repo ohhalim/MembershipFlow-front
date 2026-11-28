@@ -1,4 +1,4 @@
-import { formatPrice, formatPriceCompact, formatChangeRate, changeRateColor, priceGap, formatMembershipType, daysSince, isStale, formatStaleness } from '../utils'
+import { formatPrice, formatPriceCompact, formatChangeRate, changeRateColor, priceGap, formatMembershipType, daysSince, isStale, formatStaleness, formatWon, discountedPrice } from '../utils'
 
 function daysAgoIso(days: number): string {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
@@ -105,5 +105,18 @@ describe('priceGap', () => {
   })
   it('목표가가 현재가보다 높으면 양수', () => {
     expect(priceGap(270_000_000, 250_000_000)).toBe(8)
+  })
+})
+
+describe('formatWon / discountedPrice', () => {
+  it('원 단위 금액을 천 단위 구분 기호와 함께 표시한다', () => {
+    expect(formatWon(9000)).toBe('9,000원')
+    expect(formatWon(81000)).toBe('81,000원')
+  })
+
+  it('할인율을 적용한 금액을 백엔드와 같은 내림 규칙으로 계산한다', () => {
+    expect(discountedPrice(10000, 10)).toBe(9000)
+    expect(discountedPrice(90000, 10)).toBe(81000)
+    expect(discountedPrice(9999, 10)).toBe(9000)
   })
 })
