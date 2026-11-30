@@ -6,10 +6,18 @@ import { Header } from '@/components/layout/Header'
 import { Badge } from '@/components/ui/Badge'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useMySubscription } from '@/lib/hooks/useSubscription'
+import { useMyCoupons } from '@/lib/hooks/useCoupons'
+import { couponLastDay } from '@/lib/api/coupon'
 import { billingCycleUnit, formatPrice } from '@/lib/utils'
 import { useAuth } from '@/lib/auth'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
+
+const COUPON_STATUS_LABEL: Record<string, { label: string; variant: 'green' | 'gray' }> = {
+  AVAILABLE: { label: '사용 가능', variant: 'green' },
+  USED:      { label: '사용함', variant: 'gray' },
+  EXPIRED:   { label: '기간 만료', variant: 'gray' },
+}
 
 const STATUS_LABEL: Record<string, { label: string; variant: 'green' | 'gray' | 'red' | 'blue' }> = {
   ACTIVE:          { label: '구독 중', variant: 'green' },
@@ -29,6 +37,7 @@ export default function MyPage() {
     authLoading ? 'checking' : isAuthenticated ? 'authenticated' : 'anonymous'
   )
   const { data: subscription, isLoading } = useMySubscription(authStatus === 'authenticated')
+  const { data: coupons } = useMyCoupons(authStatus === 'authenticated')
   const router = useRouter()
   const cancelled = subscription?.status === 'CANCELLED'
   const expiredCancellation = cancelled && !subscription.serviceActive
@@ -116,6 +125,30 @@ export default function MyPage() {
             )}
           </div>
         </section>
+
+        {coupons && coupons.length > 0 && (
+          <section>
+            <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">할인권</h2>
+            <ul className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden divide-y divide-gray-50">
+              {coupons.map((coupon) => {
+                const status = COUPON_STATUS_LABEL[coupon.status] ?? { label: coupon.status, variant: 'gray' as const }
+                return (
+                  <li key={coupon.id} className="flex items-center justify-between px-4 py-3.5">
+                    <div>
+                      <p className="text-sm font-semibold text-gray-900">구독 {coupon.discountRate}% 할인권</p>
+                      <p className="text-xs text-gray-400 mt-0.5">
+                        {coupon.status === 'USED' && coupon.usedAt
+                          ? `${coupon.usedAt.slice(0, 10)} 사용`
+                          : `${couponLastDay(coupon.expiresAt)}까지 · 첫 결제 자동 적용`}
+                      </p>
+                    </div>
+                    <Badge variant={status.variant}>{status.label}</Badge>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
 
         {/* 계정 */}
         <section>

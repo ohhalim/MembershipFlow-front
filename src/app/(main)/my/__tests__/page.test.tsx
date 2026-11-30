@@ -19,11 +19,39 @@ jest.mock('@/lib/hooks/useSubscription', () => ({
   useMySubscription: () => mockUseMySubscription(),
 }))
 
+const mockUseMyCoupons = jest.fn()
+jest.mock('@/lib/hooks/useCoupons', () => ({
+  useMyCoupons: () => mockUseMyCoupons(),
+}))
+
 describe('MyPage', () => {
   beforeEach(() => {
     mockReplace.mockClear()
     mockLogout.mockClear().mockResolvedValue(undefined)
     mockUseMySubscription.mockReturnValue({ data: null, isLoading: false })
+    mockUseMyCoupons.mockReturnValue({ data: [] })
+  })
+
+  it('보유 할인권과 상태를 표시한다', () => {
+    mockUseMyCoupons.mockReturnValue({
+      data: [
+        { id: 4, discountRate: 10, status: 'AVAILABLE', expiresAt: '2026-12-29T00:00:00', usedAt: null, createdAt: '2026-11-10T09:00:00' },
+        { id: 3, discountRate: 10, status: 'USED', expiresAt: '2026-12-29T00:00:00', usedAt: '2026-12-01T10:00:00', createdAt: '2026-11-03T09:00:00' },
+      ],
+    })
+    render(<MyPage />)
+
+    expect(screen.getByText('할인권')).toBeInTheDocument()
+    expect(screen.getAllByText('구독 10% 할인권')).toHaveLength(2)
+    expect(screen.getByText('2026-12-28까지 · 첫 결제 자동 적용')).toBeInTheDocument()
+    expect(screen.getByText('2026-12-01 사용')).toBeInTheDocument()
+    expect(screen.getByText('사용 가능')).toBeInTheDocument()
+    expect(screen.getByText('사용함')).toBeInTheDocument()
+  })
+
+  it('할인권이 없으면 할인권 영역을 표시하지 않는다', () => {
+    render(<MyPage />)
+    expect(screen.queryByText('할인권')).not.toBeInTheDocument()
   })
 
   it('MY 헤더와 메뉴를 렌더링한다', () => {

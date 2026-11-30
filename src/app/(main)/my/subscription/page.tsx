@@ -11,8 +11,10 @@ import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/cn'
 import { useSubscriptionPlans, useMySubscription } from '@/lib/hooks/useSubscription'
+import { useMyCoupons } from '@/lib/hooks/useCoupons'
 import { subscriptionApi } from '@/lib/api/subscription'
-import { billingCycleUnit, formatPrice } from '@/lib/utils'
+import { checkoutCoupon, couponLastDay } from '@/lib/api/coupon'
+import { billingCycleUnit, discountedPrice, formatPrice, formatWon } from '@/lib/utils'
 import type { SubscriptionPlan } from '@/lib/types'
 
 const PAYMENT_ERROR_MESSAGES: Record<string, string> = {
@@ -50,7 +52,9 @@ function SubscriptionPageContent() {
     error: subError,
     mutate,
   } = useMySubscription(authStatus === 'authenticated')
+  const { data: coupons, mutate: mutateCoupons } = useMyCoupons(authStatus === 'authenticated')
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null)
+  const [confirmedDiscountRate, setConfirmedDiscountRate] = useState<number | null | undefined>(undefined)
   const [billingConsent, setBillingConsent] = useState(false)
   const [loading, setLoading] = useState(false)
   const checkoutCompletedRef = useRef(false)
@@ -60,6 +64,15 @@ function SubscriptionPageContent() {
   const [success, setSuccess] = useState(() => searchParams.get('success') === '1')
 
   const serviceActive = mySubscription?.serviceActive ?? false
+  const coupon = serviceActive ? null : checkoutCoupon(coupons)
+  const discountRate = confirmedDiscountRate !== undefined
+    ? confirmedDiscountRate
+    : coupon?.discountRate ?? null
+  const firstPaymentLabel = selectedPlan
+    ? discountRate != null
+      ? formatWon(discountedPrice(selectedPlan.price, discountRate))
+      : formatPrice(selectedPlan.price)
+    : null
   const canCancel = mySubscription?.status === 'ACTIVE'
   const cancelled = mySubscription?.status === 'CANCELLED'
   const expiredCancellation = cancelled && !serviceActive
@@ -102,7 +115,17 @@ function SubscriptionPageContent() {
         ? 'production'
         : 'sandbox'
 
-      const { transactionId } = await subscriptionApi.createPaddleTransaction(selectedPlan.id)
+      const transaction = await subscriptionApi.createPaddleTransaction(selectedPlan.id)
+      const appliedDiscountRate = transaction.discountRate ?? null
+      if (appliedDiscountRate !== discountRate) {
+        setConfirmedDiscountRate(appliedDiscountRate)
+        setBillingConsent(false)
+        setError('최초 결제 금액이 바뀌었어요. 바뀐 금액을 확인하고 다시 동의해주세요.')
+        setLoading(false)
+        void mutateCoupons()
+        return
+      }
+      const { transactionId } = transaction
       checkoutCompletedRef.current = false
       const paddle = await initializePaddle({
         token,
@@ -201,6 +224,12 @@ function SubscriptionPageContent() {
           {serviceActive ? '현재 플랜' : '플랜 선택'}
         </h2>
 
+        {coupon && (
+          <p className="mb-3 rounded-xl bg-blue-50 px-3 py-2 text-xs text-blue-700">
+            출석 할인권 {coupon.discountRate}%가 첫 결제에 자동 적용돼요 ({couponLastDay(coupon.expiresAt)}까지)
+          </p>
+        )}
+
         {plansLoading ? (
           <div className="space-y-3 mb-6">
             {[1, 2].map((i) => <Skeleton key={i} className="w-full h-24 rounded-2xl" />)}
@@ -218,6 +247,7 @@ function SubscriptionPageContent() {
                     if (!isCurrent) {
                       setSelectedPlan(plan)
                       setBillingConsent(false)
+                      setConfirmedDiscountRate(undefined)
                     }
                   }}
                   disabled={isCurrent}
@@ -272,8 +302,18 @@ function SubscriptionPageContent() {
           <div className="mb-4 rounded-2xl border border-gray-200 bg-gray-50 p-4">
             <div className="flex items-center justify-between text-sm">
               <span className="font-medium text-gray-700">최초 결제 금액</span>
-              <strong className="text-gray-900">{formatPrice(selectedPlan.price)}</strong>
+              <span>
+                {discountRate != null && (
+                  <span className="mr-1.5 text-xs text-gray-400 line-through">{formatWon(selectedPlan.price)}</span>
+                )}
+                <strong className="text-gray-900">{firstPaymentLabel}</strong>
+              </span>
             </div>
+            {discountRate != null && (
+              <p className="mt-1 text-xs text-blue-600">
+                출석 할인권 {discountRate}% 적용. 다음 결제부터는 {formatWon(selectedPlan.price)}이에요.
+              </p>
+            )}
             <p className="mt-2 text-xs leading-relaxed text-gray-500">
               카드 인증이 완료되면 위 금액이 즉시 결제되고, 이후 {billingCycleUnit(selectedPlan.billingCycle)} 단위로 자동 갱신됩니다.
               다음 결제일 전까지 언제든 해지할 수 있으며, 해지 후에는 결제된 이용 기간까지 사용할 수 있습니다.
@@ -308,7 +348,7 @@ function SubscriptionPageContent() {
             {loading
               ? '처리 중...'
               : selectedPlan
-                ? `${formatPrice(selectedPlan.price)} 결제하고 ${selectedPlan.name} 시작하기`
+                ? `${firstPaymentLabel} 결제하고 ${selectedPlan.name} 시작하기`
                 : '플랜을 선택해주세요'}
           </Button>
         ) : canCancel ? (

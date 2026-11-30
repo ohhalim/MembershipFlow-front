@@ -145,6 +145,16 @@ export const billingPrepareSchema = z.object({
 
 export const paddleTransactionSchema = z.object({
   transactionId: z.string().startsWith('txn_'),
+  discountRate: z.number().nullable().optional(),
+})
+
+export const couponSchema = z.object({
+  id: z.number(),
+  discountRate: z.number(),
+  status: z.enum(['AVAILABLE', 'USED', 'EXPIRED']),
+  expiresAt: z.string(),
+  usedAt: z.string().nullable(),
+  createdAt: z.string(),
 })
 
 export const mySubscriptionSchema = z.object({

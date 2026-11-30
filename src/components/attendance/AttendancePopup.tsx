@@ -133,7 +133,7 @@ export function AttendancePopup() {
             {status && (
               <p className="mt-1 text-xs text-gray-500">이번 이벤트에서 받은 할인권 {status.couponCount}장 (최대 2장)</p>
             )}
-            <p className="mt-3 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-500">할인권은 결제 오픈 후 사용 가능해요</p>
+            <p className="mt-3 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-500">할인권은 30일 동안 구독 첫 결제에 자동 적용돼요</p>
             <Button fullWidth className="mt-5" onClick={close}>확인</Button>
           </div>
         ) : (
