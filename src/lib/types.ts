@@ -151,6 +151,7 @@ export interface BillingPrepareResponse {
 
 export interface PaddleTransactionResponse {
   transactionId: string
+  discountRate?: number | null
 }
 
 export interface MySubscription {

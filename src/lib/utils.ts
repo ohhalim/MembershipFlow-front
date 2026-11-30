@@ -40,6 +40,14 @@ export function formatPrice(price: number): string {
   return `${manwon.toLocaleString()}만원`
 }
 
+export function formatWon(amount: number): string {
+  return `${amount.toLocaleString('ko-KR')}원`
+}
+
+export function discountedPrice(price: number, discountRate: number): number {
+  return price - Math.floor((price * discountRate) / 100)
+}
+
 export function billingCycleUnit(billingCycle: BillingCycle): '월' | '년' {
   return billingCycle === 'ANNUAL' ? '년' : '월'
 }

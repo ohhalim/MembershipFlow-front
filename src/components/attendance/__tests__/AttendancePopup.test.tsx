@@ -211,7 +211,7 @@ describe('AttendancePopup', () => {
 
     const dialog = await screen.findByRole('dialog')
     expect(await screen.findByText('7일 연속 출석 달성!')).toBeInTheDocument()
-    expect(dialog).toHaveTextContent('결제 오픈 후 사용 가능')
+    expect(dialog).toHaveTextContent('30일 동안 구독 첫 결제에 자동 적용')
     fireEvent.click(screen.getByRole('button', { name: '확인' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
