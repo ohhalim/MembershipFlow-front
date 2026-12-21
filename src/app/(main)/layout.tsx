@@ -1,5 +1,6 @@
 'use client'
 
+import { AgentChat } from '@/components/agent/AgentChat'
 import { BottomTabBar } from '@/components/layout/BottomTabBar'
 import { SideNav } from '@/components/layout/SideNav'
 import { MarketSidebar } from '@/components/layout/MarketSidebar'
@@ -28,6 +29,8 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           <aside className="hidden lg:block fixed top-0 right-0 h-full w-72 bg-white border-l border-gray-100 overflow-y-auto z-10">
             <MarketSidebar />
           </aside>
+
+          <AgentChat />
 
           {/* 모바일 하단 탭 */}
           <BottomTabBar />

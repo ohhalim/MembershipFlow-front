@@ -207,3 +207,18 @@ export const participantCountSchema = z.object({
   count: z.number(),
   inPeriod: z.boolean(),
 })
+
+export const agentProposalSchema = z.object({
+  courseId: z.number(),
+  courseName: z.string(),
+  targetPrice: z.number(),
+  currentPrice: z.number().nullable(),
+  watchlistId: z.number().nullable(),
+  subscriber: z.boolean(),
+})
+
+export const agentChatResponseSchema = z.object({
+  reply: z.string(),
+  proposal: agentProposalSchema.nullable(),
+  remaining: z.number(),
+})

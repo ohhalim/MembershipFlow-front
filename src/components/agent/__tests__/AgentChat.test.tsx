@@ -1,0 +1,224 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { AGENT_GREETING, AgentChat } from '../AgentChat'
+import { AgentError, type AgentChatResponse } from '@/lib/api/agent'
+import { ApiError } from '@/lib/api/client'
+
+const mockUseAuth = jest.fn()
+jest.mock('@/lib/auth', () => ({
+  useAuth: () => mockUseAuth(),
+}))
+
+const mockAdd = jest.fn()
+const mockUpdate = jest.fn()
+jest.mock('@/lib/hooks/useWatchlist', () => ({
+  useWatchlist: () => ({ add: mockAdd, update: mockUpdate }),
+}))
+
+const mockChat = jest.fn()
+jest.mock('@/lib/api/agent', () => ({
+  ...jest.requireActual('@/lib/api/agent'),
+  agentApi: { chat: (...args: unknown[]) => mockChat(...args) },
+}))
+
+function response(overrides: Partial<AgentChatResponse> = {}): AgentChatResponse {
+  return {
+    reply: '레이크사이드CC 1억 원 이하 알림을 제안드립니다.',
+    proposal: {
+      courseId: 10,
+      courseName: '레이크사이드CC',
+      targetPrice: 100_000_000,
+      currentPrice: 120_000_000,
+      watchlistId: null,
+      subscriber: false,
+    },
+    remaining: 29,
+    ...overrides,
+  }
+}
+
+function openChat() {
+  fireEvent.click(screen.getByRole('button', { name: '가격 알림 도우미 열기' }))
+}
+
+async function say(text: string) {
+  fireEvent.change(screen.getByRole('textbox', { name: '메시지' }), { target: { value: text } })
+  fireEvent.click(screen.getByRole('button', { name: '보내기' }))
+  await waitFor(() => expect(screen.queryByText('답변을 준비하고 있습니다…')).not.toBeInTheDocument())
+}
+
+class FakeRecognition {
+  static last: FakeRecognition | null = null
+  lang = ''
+  interimResults = true
+  continuous = true
+  maxAlternatives = 0
+  onresult: ((event: { results: { transcript: string }[][] }) => void) | null = null
+  onerror: ((event: { error: string }) => void) | null = null
+  onend: (() => void) | null = null
+  start = jest.fn()
+  stop = jest.fn(() => this.onend?.())
+  abort = jest.fn()
+
+  constructor() {
+    FakeRecognition.last = this
+  }
+}
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  mockUseAuth.mockReturnValue({ isAuthenticated: true, isLoading: false })
+})
+
+afterEach(() => {
+  delete (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition
+})
+
+describe('AgentChat', () => {
+  it('로그인하지 않으면 채팅 버튼을 보여 주지 않는다', () => {
+    mockUseAuth.mockReturnValue({ isAuthenticated: false, isLoading: false })
+
+    render(<AgentChat />)
+
+    expect(screen.queryByRole('button', { name: '가격 알림 도우미 열기' })).not.toBeInTheDocument()
+  })
+
+  it('질문을 보내면 답변과 알림 등록 확인 카드를 보여 준다', async () => {
+    mockChat.mockResolvedValue(response())
+    render(<AgentChat />)
+    openChat()
+
+    expect(screen.getByText(AGENT_GREETING)).toBeInTheDocument()
+    await say('레이크사이드 1억 아래면 알려줘')
+
+    expect(mockChat).toHaveBeenCalledWith([{ role: 'user', content: '레이크사이드 1억 아래면 알려줘' }])
+    expect(screen.getByText('레이크사이드CC 1억 원 이하 알림을 제안드립니다.')).toBeInTheDocument()
+    expect(screen.getByText('목표가 1억 이하일 때 알림')).toBeInTheDocument()
+    expect(screen.getByText('현재가 1억 2,000만원')).toBeInTheDocument()
+    expect(screen.getByText('메일 알림은 구독 회원에게 발송됩니다')).toBeInTheDocument()
+    expect(screen.getByText('오늘 남은 횟수 29회')).toBeInTheDocument()
+  })
+
+  it('다음 질문에는 앞선 대화를 함께 보내고 안내 문구는 빼고 보낸다', async () => {
+    mockChat
+      .mockResolvedValueOnce(response({ reply: '어느 골프장인가요?', proposal: null }))
+      .mockResolvedValueOnce(response())
+    render(<AgentChat />)
+    openChat()
+
+    await say('1억 아래면 알려줘')
+    await say('레이크사이드')
+
+    expect(mockChat).toHaveBeenLastCalledWith([
+      { role: 'user', content: '1억 아래면 알려줘' },
+      { role: 'assistant', content: '어느 골프장인가요?' },
+      { role: 'user', content: '레이크사이드' },
+    ])
+  })
+
+  it('알림 등록을 누르면 관심 종목에 목표가와 알림을 켜서 저장한다', async () => {
+    mockChat.mockResolvedValue(response())
+    mockAdd.mockResolvedValue({})
+    render(<AgentChat />)
+    openChat()
+    await say('레이크사이드 1억 아래면 알려줘')
+
+    fireEvent.click(screen.getByRole('button', { name: '알림 등록' }))
+
+    expect(await screen.findByText(/등록했습니다/)).toBeInTheDocument()
+    expect(mockAdd).toHaveBeenCalledWith({ courseId: 10, targetPrice: 100_000_000, alertYn: true })
+    expect(screen.getByRole('link', { name: '관심 종목 보기' })).toHaveAttribute('href', '/watchlist')
+  })
+
+  it('이미 관심 종목이면 목표가를 수정한다', async () => {
+    const base = response()
+    mockChat.mockResolvedValue(response({ proposal: { ...base.proposal!, watchlistId: 55, subscriber: true } }))
+    mockUpdate.mockResolvedValue({})
+    render(<AgentChat />)
+    openChat()
+    await say('레이크사이드 1억으로 바꿔줘')
+
+    expect(screen.queryByText('메일 알림은 구독 회원에게 발송됩니다')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '목표가 변경' }))
+
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith(55, { targetPrice: 100_000_000, alertYn: true }))
+    expect(mockAdd).not.toHaveBeenCalled()
+  })
+
+  it('무료 회원 관심 종목 한도를 넘으면 안내한다', async () => {
+    mockChat.mockResolvedValue(response())
+    mockAdd.mockRejectedValue(new ApiError(403, 'WATCHLIST_LIMIT_EXCEEDED', '비구독자 찜 한도를 초과했습니다.'))
+    render(<AgentChat />)
+    openChat()
+    await say('레이크사이드 1억 아래면 알려줘')
+
+    fireEvent.click(screen.getByRole('button', { name: '알림 등록' }))
+
+    expect(await screen.findByText(/5개까지 등록할 수 있습니다/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '알림 등록' })).toBeEnabled()
+  })
+
+  it('답변에 실패하면 안내하고 실패한 질문은 다음 대화 기록에서 뺀다', async () => {
+    mockChat
+      .mockRejectedValueOnce(new AgentError(429, '오늘 사용할 수 있는 횟수를 모두 사용했습니다'))
+      .mockResolvedValueOnce(response({ proposal: null, reply: '안녕하세요' }))
+    render(<AgentChat />)
+    openChat()
+
+    await say('레이크사이드')
+    expect(screen.getByRole('alert')).toHaveTextContent('오늘 사용할 수 있는 횟수를 모두 사용했습니다')
+
+    await say('안녕')
+    expect(mockChat).toHaveBeenLastCalledWith([{ role: 'user', content: '안녕' }])
+  })
+
+  it('음성 인식을 지원하지 않는 브라우저에서는 마이크 버튼을 숨긴다', () => {
+    render(<AgentChat />)
+    openChat()
+
+    expect(screen.queryByRole('button', { name: '음성으로 입력' })).not.toBeInTheDocument()
+  })
+
+  it('마이크로 말한 내용을 입력창에 채운다', () => {
+    ;(window as unknown as { webkitSpeechRecognition: unknown }).webkitSpeechRecognition = FakeRecognition
+    render(<AgentChat />)
+    openChat()
+
+    fireEvent.click(screen.getByRole('button', { name: '음성으로 입력' }))
+    const recognition = FakeRecognition.last!
+    expect(recognition.start).toHaveBeenCalled()
+    expect(recognition.lang).toBe('ko-KR')
+    expect(screen.getByRole('button', { name: '음성 입력 중지' })).toBeInTheDocument()
+
+    act(() => {
+      recognition.onresult?.({ results: [[{ transcript: '레이크사이드 1억 아래면 알려줘' }]] })
+      recognition.onend?.()
+    })
+
+    expect(screen.getByRole('textbox', { name: '메시지' })).toHaveValue('레이크사이드 1억 아래면 알려줘')
+    expect(screen.getByRole('button', { name: '음성으로 입력' })).toBeInTheDocument()
+  })
+
+  it('마이크 권한이 없으면 안내한다', () => {
+    ;(window as unknown as { webkitSpeechRecognition: unknown }).webkitSpeechRecognition = FakeRecognition
+    render(<AgentChat />)
+    openChat()
+
+    fireEvent.click(screen.getByRole('button', { name: '음성으로 입력' }))
+    act(() => {
+      FakeRecognition.last!.onerror?.({ error: 'not-allowed' })
+      FakeRecognition.last!.onend?.()
+    })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('마이크 권한을 허용해 주세요.')
+  })
+
+  it('Esc를 누르면 닫는다', () => {
+    render(<AgentChat />)
+    openChat()
+
+    fireEvent.keyDown(screen.getByRole('dialog', { name: '가격 알림 도우미' }), { key: 'Escape' })
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '가격 알림 도우미 열기' })).toBeInTheDocument()
+  })
+})
