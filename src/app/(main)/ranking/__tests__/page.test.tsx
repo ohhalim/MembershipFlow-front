@@ -16,6 +16,7 @@ jest.mock('@/lib/hooks/useCourses', () => ({
 
 describe('RankingPage', () => {
   beforeEach(() => {
+    window.history.replaceState(null, '', '/ranking')
     mockUseRankingInfinite.mockReturnValue({
       items: mockRanking,
       isLoading: false,
@@ -59,6 +60,31 @@ describe('RankingPage', () => {
     const sevenDayBtn = screen.getByRole('button', { name: '7일' })
     fireEvent.click(sevenDayBtn)
     expect(sevenDayBtn).toHaveClass('bg-gray-800')
+  })
+
+  it('고른 구분과 기간을 주소에 남기고 다시 열면 복원한다', () => {
+    const { unmount } = render(<RankingPage />)
+    fireEvent.click(screen.getByRole('button', { name: /하락/ }))
+    fireEvent.click(screen.getByRole('button', { name: '30일' }))
+    expect(window.location.search).toBe('?type=fall&period=30')
+    unmount()
+
+    render(<RankingPage />)
+    expect(mockUseRankingInfinite).toHaveBeenLastCalledWith('fall', 30)
+    expect(screen.getByRole('button', { name: '30일' })).toHaveClass('bg-gray-800')
+  })
+
+  it('요청이 실패하면 데이터 없음 대신 오류와 재시도를 표시한다', () => {
+    const retry = jest.fn()
+    mockUseRankingInfinite.mockReturnValue({
+      items: [], isLoading: false, isLoadingMore: false, hasMore: false,
+      loadMore: jest.fn(), error: new Error('500'), retry, total: 0,
+    })
+    render(<RankingPage />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('시세를 불러오지 못했습니다')
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(retry).toHaveBeenCalled()
   })
 
   it('로딩 중 스켈레톤을 표시한다', () => {
