@@ -7,7 +7,10 @@ import { coursesApi } from '@/lib/api/courses'
 import { formatPriceCompact, formatChangeRate } from '@/lib/utils'
 import { cn } from '@/lib/cn'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
+import { RetryNotice } from '@/components/ui/RetryNotice'
 import type { RankingItem, SourceComparisonItem } from '@/lib/types'
+
+const LOAD_FAILED = '시세를 불러오지 못했습니다'
 
 function useSourceComparison() {
   return useSWR(
@@ -92,9 +95,9 @@ function ComparisonList({ items }: { items: SourceComparisonItem[] }) {
 }
 
 export function MarketSidebar() {
-  const { data: riseData, isLoading: riseLoading } = useTopMovers('rise')
-  const { data: fallData, isLoading: fallLoading } = useTopMovers('fall')
-  const { data: compData, isLoading: compLoading } = useSourceComparison()
+  const { data: riseData, isLoading: riseLoading, error: riseError, mutate: retryRise } = useTopMovers('rise')
+  const { data: fallData, isLoading: fallLoading, error: fallError, mutate: retryFall } = useTopMovers('fall')
+  const { data: compData, isLoading: compLoading, error: compError, mutate: retryComp } = useSourceComparison()
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6">
@@ -117,6 +120,8 @@ export function MarketSidebar() {
               </div>
             ))}
           </div>
+        ) : riseError && !riseData ? (
+          <RetryNotice title={LOAD_FAILED} onRetry={() => retryRise()} className="py-3" />
         ) : (
           <MoverList items={riseData?.content ?? []} type="rise" />
         )}
@@ -143,6 +148,8 @@ export function MarketSidebar() {
               </div>
             ))}
           </div>
+        ) : fallError && !fallData ? (
+          <RetryNotice title={LOAD_FAILED} onRetry={() => retryFall()} className="py-3" />
         ) : (
           <MoverList items={fallData?.content ?? []} type="fall" />
         )}
@@ -169,6 +176,8 @@ export function MarketSidebar() {
               </div>
             ))}
           </div>
+        ) : compError && !compData ? (
+          <RetryNotice title={LOAD_FAILED} onRetry={() => retryComp()} className="py-3" />
         ) : (
           <ComparisonList items={compData ?? []} />
         )}

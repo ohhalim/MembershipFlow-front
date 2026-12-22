@@ -14,6 +14,8 @@ import { formatPrice, formatPriceExact, priceGap, changeRateColor } from '@/lib/
 import { courseDisplayTitle } from '@/lib/courseDisplay'
 import { AccessRequirementState } from '@/components/layout/AccessGate'
 import { useMySubscription } from '@/lib/hooks/useSubscription'
+import { RetryNotice } from '@/components/ui/RetryNotice'
+import { SUBSCRIPTION_CHECK_FAILED, subscriptionCheckFailed } from '@/lib/subscriptionStatus'
 
 export default function WatchlistPage() {
   const router = useRouter()
@@ -25,11 +27,14 @@ export default function WatchlistPage() {
   const authStatus = rawAuthStatus ?? (
     authLoading ? 'checking' : isAuthenticated ? 'authenticated' : 'anonymous'
   )
-  const { data: subscription, isLoading: subscriptionLoading } = useMySubscription(
-    authStatus === 'authenticated',
-  )
+  const {
+    data: subscription,
+    isLoading: subscriptionLoading,
+    error: subscriptionError,
+    mutate: retrySubscription,
+  } = useMySubscription(authStatus === 'authenticated')
   const hasSubscription = subscription?.serviceActive === true
-  const { data: items, isLoading, update, remove } = useWatchlist(
+  const { data: items, isLoading, error: itemsError, mutate: retryItems, update, remove } = useWatchlist(
     authStatus === 'authenticated' && !subscriptionLoading && hasSubscription,
   )
   const [deletingId, setDeletingId] = useState<number | null>(null)
@@ -47,6 +52,19 @@ export default function WatchlistPage() {
   }
   if (!isAuthenticated) return null
   if (subscriptionLoading) return <p className="px-4 py-12 text-center text-sm text-gray-500">구독 상태를 확인하고 있어요.</p>
+  if (subscriptionCheckFailed(subscription, subscriptionError)) {
+    return (
+      <>
+        <Header title="관심 종목" />
+        <RetryNotice
+          title={SUBSCRIPTION_CHECK_FAILED}
+          description="잠시 뒤 다시 시도해 주세요."
+          onRetry={() => retrySubscription()}
+          className="py-24"
+        />
+      </>
+    )
+  }
   if (!hasSubscription) return <AccessRequirementState requirement="subscription" />
 
   async function handleToggleAlert(id: number, current: boolean, targetPrice: number | null) {
@@ -119,6 +137,13 @@ export default function WatchlistPage() {
               </div>
             ))}
           </div>
+        ) : !items && itemsError ? (
+          <RetryNotice
+            title="관심 종목을 불러오지 못했습니다"
+            description="잠시 뒤 다시 시도해 주세요."
+            onRetry={() => retryItems()}
+            className="py-24"
+          />
         ) : items?.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
             <Bell size={36} className="text-gray-200" />

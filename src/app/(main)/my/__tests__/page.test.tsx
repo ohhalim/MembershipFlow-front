@@ -65,6 +65,19 @@ describe('MyPage', () => {
     expect(screen.getByText('구독 플랜 없음')).toBeInTheDocument()
   })
 
+  it('구독 확인이 실패하면 플랜 없음 대신 재시도를 표시한다', () => {
+    const mutate = jest.fn()
+    mockUseMySubscription.mockReturnValue({
+      data: undefined, isLoading: false, error: { status: 500 }, mutate,
+    })
+    render(<MyPage />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('구독 상태를 확인하지 못했습니다')
+    expect(screen.queryByText('구독 플랜 없음')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(mutate).toHaveBeenCalled()
+  })
+
   it('구독 중일 때 플랜 정보를 표시한다', () => {
     mockUseMySubscription.mockReturnValue({
       data: {

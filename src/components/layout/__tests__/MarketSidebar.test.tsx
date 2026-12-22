@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { SWRConfig } from 'swr'
 import { MarketSidebar } from '../MarketSidebar'
 
 const mockComparisonItems = [
@@ -77,5 +78,21 @@ describe('MarketSidebar', () => {
     expect(await screen.findByText('남서울 CC')).toBeInTheDocument()
     expect(screen.getByText('최저 동아골프 2억')).toBeInTheDocument()
     expect(screen.getByText('최고 동부회원권 · 5.0% 차이')).toBeInTheDocument()
+  })
+
+  it('요청이 실패하면 변동 없음 대신 오류를 표시하고 다시 시도할 수 있다', async () => {
+    ;(coursesApi.getRankingPage as jest.Mock).mockRejectedValueOnce(new Error('500'))
+    ;(coursesApi.getSourceComparison as jest.Mock).mockResolvedValue(mockComparisonItems)
+    render(
+      <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0, shouldRetryOnError: false }}>
+        <MarketSidebar />
+      </SWRConfig>,
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('시세를 불러오지 못했습니다')
+    expect(await screen.findAllByText('변동 데이터 없음')).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 })

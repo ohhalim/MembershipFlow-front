@@ -76,9 +76,11 @@ describe('CourseCard', () => {
     expect(screen.queryByText('▲ 2.5%')).not.toBeInTheDocument()
   })
 
-  it('가격 정보가 없으면 - 를 표시한다', () => {
+  it('가격 정보가 없으면 시세 없음과 이유를 표시한다', () => {
     render(<CourseCard course={{ ...mockCourse, latestPrice: null, changeRate: null }} />)
-    expect(screen.getByText('-')).toBeInTheDocument()
+    expect(screen.getByText('시세 없음')).toBeInTheDocument()
+    expect(screen.getByText('최근 확인된 시세가 없습니다')).toBeInTheDocument()
+    expect(screen.queryByText(/준비 중/)).not.toBeInTheDocument()
   })
 
   it('종목 상세 페이지로 이동하는 링크를 가진다', () => {

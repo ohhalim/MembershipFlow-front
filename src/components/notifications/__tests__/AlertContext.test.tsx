@@ -38,7 +38,7 @@ jest.mock('@/lib/ws/alertClient', () => ({
 }))
 
 function TestConsumer() {
-  const { alerts, unreadCount, markRead } = useAlertContext()
+  const { alerts, unreadCount, markRead, error, retry } = useAlertContext()
   return (
     <div>
       <span data-testid="unread">{unreadCount}</span>
@@ -46,6 +46,7 @@ function TestConsumer() {
         <div key={a.id}>{a.courseName}</div>
       ))}
       <button onClick={() => markRead(1)}>read</button>
+      {error != null && <button onClick={() => retry()}>retry</button>}
     </div>
   )
 }
@@ -114,5 +115,19 @@ describe('AlertProvider', () => {
     fireEvent.click(screen.getByText('read'))
 
     await waitFor(() => expect(mockMarkRead).toHaveBeenCalledWith(1))
+  })
+
+  it('목록 요청이 실패하면 오류를 알리고 다시 요청할 수 있다', async () => {
+    mockGetList.mockReset().mockRejectedValueOnce({ status: 401 }).mockResolvedValue(initialAlerts)
+    renderWithIsolatedCache(
+      <AlertProvider>
+        <TestConsumer />
+      </AlertProvider>,
+    )
+
+    fireEvent.click(await screen.findByText('retry'))
+
+    expect(await screen.findByText('서울 CC')).toBeInTheDocument()
+    expect(screen.queryByText('retry')).not.toBeInTheDocument()
   })
 })

@@ -8,6 +8,8 @@ import { formatPrice } from '@/lib/utils'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
 import { useAlertContext } from './AlertContext'
 import type { Alert } from '@/lib/types'
+import { RetryNotice } from '@/components/ui/RetryNotice'
+import { SUBSCRIPTION_CHECK_FAILED, subscriptionCheckFailed } from '@/lib/subscriptionStatus'
 import { useAuth } from '@/lib/auth'
 import { useMySubscription } from '@/lib/hooks/useSubscription'
 import { useAccessGate } from '@/components/layout/AccessGate'
@@ -18,11 +20,15 @@ interface NotificationBellProps {
 }
 
 export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps) {
-  const { alerts, unreadCount, markRead } = useAlertContext()
+  const { alerts, unreadCount, markRead, isLoading: alertsLoading, error: alertsError, retry: retryAlerts } = useAlertContext()
   const { authStatus, isAuthenticated } = useAuth()
-  const { data: subscription, isLoading: subscriptionLoading } = useMySubscription(
-    authStatus === 'authenticated',
-  )
+  const {
+    data: subscription,
+    isLoading: subscriptionLoading,
+    error: subscriptionError,
+    mutate: retrySubscription,
+  } = useMySubscription(authStatus === 'authenticated')
+  const subscriptionUnknown = subscriptionCheckFailed(subscription, subscriptionError)
   const { showAccessNotice } = useAccessGate()
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -38,15 +44,22 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
   function handleOpen() {
     if (authStatus === 'checking') return
     if (authStatus === 'unavailable' || !isAuthenticated) {
-      showAccessNotice('login')
+      showAccessNotice(authStatus === 'unavailable' ? 'loginUnknown' : 'login')
       return
     }
     if (subscriptionLoading) return
-    if (!subscription?.serviceActive) {
+    if (!subscriptionUnknown && !subscription?.serviceActive) {
       showAccessNotice('subscription')
       return
     }
     setOpen((prev) => !prev)
+  }
+
+  async function handleRetrySubscription() {
+    const latest = await retrySubscription()
+    if (latest === undefined || latest?.serviceActive) return
+    setOpen(false)
+    showAccessNotice('subscription')
   }
 
   return (
@@ -85,7 +98,13 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
             <div className="px-4 py-3 border-b border-gray-50">
               <p className="text-sm font-bold text-gray-900">알림</p>
             </div>
-            {alerts.length === 0 ? (
+            {subscriptionLoading || alertsLoading ? (
+              <p className="px-4 py-8 text-center text-xs text-gray-500">불러오는 중입니다</p>
+            ) : subscriptionUnknown ? (
+              <RetryNotice title={SUBSCRIPTION_CHECK_FAILED} onRetry={handleRetrySubscription} className="py-6" />
+            ) : alertsError ? (
+              <RetryNotice title="알림을 불러오지 못했습니다" onRetry={retryAlerts} className="py-6" />
+            ) : alerts.length === 0 ? (
               <p className="px-4 py-8 text-center text-xs text-gray-400">알림이 없습니다</p>
             ) : (
               <ul>

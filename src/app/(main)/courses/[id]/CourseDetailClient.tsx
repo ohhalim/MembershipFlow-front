@@ -11,7 +11,8 @@ import {
 import { Header } from '@/components/layout/Header'
 import { Badge } from '@/components/ui/Badge'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { useCourseDetail, usePriceHistory } from '@/lib/hooks/useCourses'
+import { RetryNotice } from '@/components/ui/RetryNotice'
+import { isNotFound, useCourseDetail, usePriceHistory } from '@/lib/hooks/useCourses'
 import { useWatchlist } from '@/lib/hooks/useWatchlist'
 import { formatPrice, formatPriceCompact, formatChangeRate, changeRateColor, formatCategory, formatCollectedAt, formatStaleness, isStale } from '@/lib/utils'
 import { cn } from '@/lib/cn'
@@ -38,7 +39,7 @@ export function CourseDetailClient() {
   const [heartLoading, setHeartLoading] = useState(false)
   const { isAuthenticated, isLoading: authLoading } = useAuth()
 
-  const { data: course, isLoading: courseLoading } = useCourseDetail(id)
+  const { data: course, isLoading: courseLoading, error: courseError, mutate: retryCourse } = useCourseDetail(id)
   const {
     data: priceChart,
     isLoading: historyLoading,
@@ -76,15 +77,48 @@ export function CourseDetailClient() {
     }
   }
 
+  function handleBack() {
+    if (window.history.length > 1) router.back()
+    else router.replace('/home')
+  }
+
+  const backButton = (
+    <button onClick={handleBack} aria-label="뒤로 가기" className="p-1 -ml-1">
+      <ChevronLeft size={22} className="text-gray-700" />
+    </button>
+  )
+
+  if (!courseLoading && !course && courseError) {
+    return (
+      <>
+        <Header title="회원권 정보" left={backButton} />
+        {isNotFound(courseError) ? (
+          <div role="alert" className="flex flex-col items-center px-4 py-24 text-center">
+            <p className="text-sm font-semibold text-gray-700">회원권 정보를 찾을 수 없습니다</p>
+            <Link
+              href="/home"
+              className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              회원권 검색하기
+            </Link>
+          </div>
+        ) : (
+          <RetryNotice
+            title="회원권 정보를 불러오지 못했습니다"
+            description="잠시 뒤 다시 시도해 주세요."
+            onRetry={retryCourse}
+            className="py-24"
+          />
+        )}
+      </>
+    )
+  }
+
   return (
     <>
       <Header
         title={courseLoading ? '' : courseDisplayTitle(course?.name ?? '')}
-        left={
-          <button onClick={() => router.back()} className="p-1 -ml-1">
-            <ChevronLeft size={22} className="text-gray-700" />
-          </button>
-        }
+        left={backButton}
         right={
           <button
             onClick={handleToggleWatchlist}
@@ -119,9 +153,11 @@ export function CourseDetailClient() {
                 {priceLabel(sources.length, lowestSources.map((source) => source.sourceName))}
               </p>
             )}
-            <p className="text-2xl font-extrabold text-gray-900">
-              {course.latestPrice != null ? formatPrice(course.latestPrice) : '-'}
-            </p>
+            {course.latestPrice != null ? (
+              <p className="text-2xl font-extrabold text-gray-900">{formatPrice(course.latestPrice)}</p>
+            ) : (
+              <p className="text-base font-semibold text-gray-600">최근 확인된 시세가 없습니다</p>
+            )}
             {course.changeRate != null && (
               <p className="mt-1 text-sm font-medium text-gray-500">
                 같은 거래소 기준 최근 7일{' '}
@@ -224,7 +260,7 @@ export function CourseDetailClient() {
         </div>
 
         {/* 거래소별 시세 */}
-        {!courseLoading && course?.sources && (
+        {!courseLoading && sources.length > 0 && (
           <section>
             <h2 className="text-sm font-semibold text-gray-700 mb-3">거래소별 시세</h2>
             <div className="space-y-2">

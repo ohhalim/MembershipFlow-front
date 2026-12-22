@@ -80,15 +80,21 @@ export function CourseCard({ course }: CourseCardProps) {
           hasComparison ? 'border-blue-100 bg-blue-50' : 'border-gray-200 bg-gray-50',
         )}
       >
-        <p className={cn('text-[10px] font-semibold', hasComparison ? 'text-blue-600' : 'text-gray-500')}>
-          {hasComparison ? `${sortedSourcePrices.length}개 거래소 중 최저가` : '확인 시세'}
-        </p>
-        <p className="mt-1 truncate text-xs font-semibold text-gray-700">
-          {lowestSource?.source ?? '거래소 정보 없음'}
-        </p>
-        <p className="mt-0.5 text-lg font-extrabold tabular-nums text-gray-950">
-          {displayedPrice != null ? formatPriceExact(displayedPrice) : '-'}
-        </p>
+        {displayedPrice == null ? (
+          <p className="text-sm text-gray-500">시세 없음</p>
+        ) : (
+          <>
+            <p className={cn('text-[10px] font-semibold', hasComparison ? 'text-blue-600' : 'text-gray-500')}>
+              {hasComparison ? `${sortedSourcePrices.length}개 거래소 중 최저가` : '확인 시세'}
+            </p>
+            <p className="mt-1 truncate text-xs font-semibold text-gray-700">
+              {lowestSource?.source ?? '거래소 정보 없음'}
+            </p>
+            <p className="mt-0.5 text-lg font-extrabold tabular-nums text-gray-950">
+              {formatPriceExact(displayedPrice)}
+            </p>
+          </>
+        )}
       </div>
 
       <div className="col-span-3 min-w-0 lg:col-span-1" aria-label="거래소별 가격 비교">
@@ -118,9 +124,11 @@ export function CourseCard({ course }: CourseCardProps) {
           </>
         ) : (
           <p className="rounded-xl border border-dashed border-gray-200 bg-gray-50/70 px-3 py-3 text-xs text-gray-500">
-            {sortedSourcePrices.length === 1
-              ? '비교 가능한 거래소가 1곳뿐입니다'
-              : '거래소별 비교 정보를 준비 중입니다'}
+            {displayedPrice == null
+              ? '최근 확인된 시세가 없습니다'
+              : sortedSourcePrices.length === 1
+                ? '비교 가능한 거래소가 1곳뿐입니다'
+                : '거래소별 비교 정보를 준비 중입니다'}
           </p>
         )}
       </div>
