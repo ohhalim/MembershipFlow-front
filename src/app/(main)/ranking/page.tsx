@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import { TrendingUp, TrendingDown } from 'lucide-react'
 import { Header } from '@/components/layout/Header'
+import { RetryNotice } from '@/components/ui/RetryNotice'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/cn'
 import { useRankingInfinite } from '@/lib/hooks/useCourses'
+import { replaceUrlParams, useUrlParams } from '@/lib/hooks/useUrlParams'
 import { formatPriceExact, formatChangeRate, changeRateColor } from '@/lib/utils'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
 import type { RankingType, RankingPeriod } from '@/lib/types'
@@ -23,10 +24,11 @@ const PERIODS: { label: string; value: RankingPeriod }[] = [
 ]
 
 export default function RankingPage() {
-  const [type, setType] = useState<RankingType>('rise')
-  const [period, setPeriod] = useState<RankingPeriod>(7)
+  const params = useUrlParams()
+  const type = TYPES.find(({ value }) => value === params.get('type'))?.value ?? 'rise'
+  const period = PERIODS.find(({ value }) => String(value) === params.get('period'))?.value ?? 7
 
-  const { items: ranking, isLoading, isLoadingMore, hasMore, loadMore } = useRankingInfinite(type, period)
+  const { items: ranking, isLoading, isLoadingMore, hasMore, loadMore, error, retry } = useRankingInfinite(type, period)
 
   return (
     <>
@@ -37,7 +39,7 @@ export default function RankingPage() {
         {TYPES.map(({ label, value, Icon }) => (
           <button
             key={value}
-            onClick={() => setType(value)}
+            onClick={() => replaceUrlParams({ type: value === 'rise' ? '' : value })}
             className={cn(
               'flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-colors',
               type === value
@@ -58,7 +60,7 @@ export default function RankingPage() {
         {PERIODS.map(({ label, value }) => (
           <button
             key={value}
-            onClick={() => setPeriod(value)}
+            onClick={() => replaceUrlParams({ period: value === 7 ? '' : String(value) })}
             className={cn(
               'flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium border transition-colors',
               period === value
@@ -124,9 +126,20 @@ export default function RankingPage() {
             ))}
 
         {!isLoading && ranking?.length === 0 && (
-          <div className="flex items-center justify-center py-20 text-sm text-gray-400">
-            랭킹 데이터가 없어요
-          </div>
+          error ? (
+            <RetryNotice
+              title="시세를 불러오지 못했습니다"
+              description="잠시 뒤 다시 시도해 주세요."
+              onRetry={retry}
+            />
+          ) : (
+            <div className="flex items-center justify-center py-20 text-sm text-gray-500">
+              이 기간에 비교할 시세가 없습니다
+            </div>
+          )
+        )}
+        {ranking.length > 0 && error && !isLoadingMore && (
+          <RetryNotice title="목록을 더 불러오지 못했습니다" onRetry={retry} className="py-6" />
         )}
 
         {!isLoading && hasMore && (
