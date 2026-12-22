@@ -35,7 +35,7 @@ describe('API response contract', () => {
       ok: true,
       status: 200,
       statusText: 'OK',
-      json: async () => body,
+      text: async () => JSON.stringify(body),
     } as Response
   }
 
@@ -139,6 +139,18 @@ describe('API response contract', () => {
       subscriptionRequired: true,
     })
     expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('구독 이력이 없어 본문이 빈 응답이면 null을 반환한다', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ...jsonResponse(null), text: async () => '' })
+
+    await expect(subscriptionApi.getMySubscription()).resolves.toBeNull()
+  })
+
+  it('본문이 필요한 응답이 비어 있으면 계약 오류를 발생시킨다', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ...jsonResponse(null), text: async () => '' })
+
+    await expect(coursesApi.getDetail(1)).rejects.toBeInstanceOf(ApiContractError)
   })
 
   it('종료된 취소 구독의 서비스 상태와 종료일을 파싱한다', async () => {
