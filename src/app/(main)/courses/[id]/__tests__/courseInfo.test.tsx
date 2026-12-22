@@ -13,7 +13,7 @@ const mockCourse = {
     address: '경기도 용인시 기흥구 석성로521번길 169',
     membershipIntro: '짧은 회원권 소개.',
     courseIntro: longIntro,
-    priceOutlook: null,
+    priceOutlook: '2019년에는 가격이 오를 전망이다.',
     greenFees: [
       { grade: '정회원', weekday: 68000, weekend: 73000 },
       { grade: '비회원', weekday: null, weekend: 210000 },
@@ -70,7 +70,7 @@ describe('CourseDetailPage 골프장 정보 섹션', () => {
     expect(screen.getByText('경기도 용인시 기흥구 석성로521번길 169')).toBeInTheDocument()
   })
 
-  it('골프장 소개 문단을 렌더링하고 null 필드는 제외한다', async () => {
+  it('골프장 소개 문단을 렌더링하고 오래된 시세 전망은 제외한다', async () => {
     const { default: Page } = await import('../page')
     render(<Page />)
     expect(screen.getByText('골프장 소개')).toBeInTheDocument()
@@ -78,6 +78,7 @@ describe('CourseDetailPage 골프장 정보 섹션', () => {
     expect(screen.getByText('짧은 회원권 소개.')).toBeInTheDocument()
     expect(screen.getByText('코스 소개')).toBeInTheDocument()
     expect(screen.queryByText('시세 전망')).not.toBeInTheDocument()
+    expect(screen.queryByText(/2019년에는/)).not.toBeInTheDocument()
   })
 
   it('긴 문단은 더보기/접기 토글을 제공한다', async () => {

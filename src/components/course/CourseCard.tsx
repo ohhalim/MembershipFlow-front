@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import type { Course } from '@/lib/types'
-import { formatPrice, formatPriceCompact } from '@/lib/utils'
+import { formatPrice, formatPriceExact } from '@/lib/utils'
+import { lowPriceNotice } from '@/lib/lowPriceNotice'
 import { cn } from '@/lib/cn'
 import { courseDisplayMeta, parseCourseDisplayName } from '@/lib/courseDisplay'
 
@@ -37,6 +38,7 @@ export function CourseCard({ course }: CourseCardProps) {
   const priceDifference = hasComparison
     ? sortedSourcePrices[sortedSourcePrices.length - 1].price - sortedSourcePrices[0].price
     : null
+  const priceNotice = lowPriceNotice(sortedSourcePrices.map(({ price }) => price))
 
   return (
     <Link
@@ -85,7 +87,7 @@ export function CourseCard({ course }: CourseCardProps) {
           {lowestSource?.source ?? '거래소 정보 없음'}
         </p>
         <p className="mt-0.5 text-lg font-extrabold tabular-nums text-gray-950">
-          {displayedPrice != null ? formatPriceCompact(displayedPrice) : '-'}
+          {displayedPrice != null ? formatPriceExact(displayedPrice) : '-'}
         </p>
       </div>
 
@@ -100,7 +102,7 @@ export function CourseCard({ course }: CourseCardProps) {
                   className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-[11px] text-gray-600"
                 >
                   <strong className="font-semibold text-gray-800">{sourcePrice.source}</strong>{' '}
-                  <span className="tabular-nums">{formatPriceCompact(sourcePrice.price)}</span>
+                  <span className="tabular-nums">{formatPriceExact(sourcePrice.price)}</span>
                 </span>
               ))}
             </div>
@@ -110,6 +112,9 @@ export function CourseCard({ course }: CourseCardProps) {
                 {priceDifference === 0 ? '동일 시세' : formatPrice(priceDifference ?? 0)}
               </strong>
             </p>
+            {priceNotice && (
+              <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800">{priceNotice}</p>
+            )}
           </>
         ) : (
           <p className="rounded-xl border border-dashed border-gray-200 bg-gray-50/70 px-3 py-3 text-xs text-gray-500">

@@ -65,6 +65,17 @@ export function formatPriceCompact(price: number): string {
   return `${Math.floor(price / 10_000).toLocaleString()}만`
 }
 
+export function formatPriceExact(price: number): string {
+  return formatPrice(price).replace(/원$/, '')
+}
+
+export function formatCollectedAt(isoDateTime: string): string | null {
+  const parts = isoDateTime.match(/^\d{4}-(\d{2})-(\d{2})T(\d{2}):/)
+  if (!parts) return null
+  const [month, day, hour] = parts.slice(1).map(Number)
+  return `${month}월 ${day}일 ${hour < 12 ? '오전' : '오후'} ${hour % 12 || 12}시 수집`
+}
+
 /**
  * 등락률을 기호 포함 문자열로 변환
  * @example formatChangeRate(2.5) → "▲ 2.5%"
