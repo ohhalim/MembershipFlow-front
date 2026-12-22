@@ -32,9 +32,43 @@ describe('CourseCard', () => {
     expect(screen.getByText('구분').parentElement).toHaveClass('gap-2.5')
   })
 
-  it('가격을 간략 형식으로 렌더링한다', () => {
+  it('가격을 반올림하지 않고 렌더링한다', () => {
     render(<CourseCard course={mockCourse} />)
-    expect(screen.getByText('2.5억')).toBeInTheDocument()
+    expect(screen.getByText('2억 5,000만')).toBeInTheDocument()
+  })
+
+  it('소수점 한 자리에서 같아지는 두 가격을 구분해 표시한다', () => {
+    render(
+      <CourseCard
+        course={{
+          ...mockCourse,
+          sourcePrices: [
+            { source: '동아골프', price: 1_045_000_000 },
+            { source: '회원권SEARCH', price: 1_050_000_000 },
+          ],
+        }}
+      />,
+    )
+    expect(screen.getByText('10억 4,500만')).toBeInTheDocument()
+    expect(screen.getByText('10억 5,000만')).toBeInTheDocument()
+    expect(screen.queryByText(/낮은 시세입니다/)).not.toBeInTheDocument()
+  })
+
+  it('최저가가 다른 거래소보다 크게 낮으면 확인을 안내한다', () => {
+    render(
+      <CourseCard
+        course={{
+          ...mockCourse,
+          sourcePrices: [
+            { source: '동아골프', price: 97_000_000 },
+            { source: '동부회원권', price: 160_000_000 },
+          ],
+        }}
+      />,
+    )
+    expect(
+      screen.getByText('다른 거래소보다 39% 낮은 시세입니다. 거래소에 먼저 확인해 보세요.'),
+    ).toBeInTheDocument()
   })
 
   it('최저가와 기준이 다른 등락률은 목록에 표시하지 않는다', () => {

@@ -7,7 +7,7 @@ import { Header } from '@/components/layout/Header'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/cn'
 import { useRankingInfinite } from '@/lib/hooks/useCourses'
-import { formatPriceCompact, formatChangeRate, changeRateColor } from '@/lib/utils'
+import { formatPriceExact, formatChangeRate, changeRateColor } from '@/lib/utils'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
 import type { RankingType, RankingPeriod } from '@/lib/types'
 
@@ -114,7 +114,7 @@ export default function RankingPage() {
                 {/* 가격 / 등락률 */}
                 <div className="text-right">
                   <p className="text-sm font-bold text-gray-900">
-                    {formatPriceCompact(item.latestPrice)}
+                    {formatPriceExact(item.latestPrice)}
                   </p>
                   <p className={cn('text-xs font-medium mt-0.5', changeRateColor(item.changeRate))}>
                     {formatChangeRate(item.changeRate)}

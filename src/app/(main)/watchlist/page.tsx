@@ -10,7 +10,7 @@ import { Toggle } from '@/components/ui/Toggle'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/cn'
 import { useWatchlist } from '@/lib/hooks/useWatchlist'
-import { formatPrice, formatPriceCompact, priceGap, changeRateColor } from '@/lib/utils'
+import { formatPrice, formatPriceExact, priceGap, changeRateColor } from '@/lib/utils'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
 import { AccessRequirementState } from '@/components/layout/AccessGate'
 import { useMySubscription } from '@/lib/hooks/useSubscription'
@@ -147,7 +147,7 @@ export default function WatchlistPage() {
                     </Link>
                     <div className="text-right ml-3">
                       <p className="text-sm font-bold text-gray-900">
-                        {item.latestPrice != null ? formatPriceCompact(item.latestPrice) : '-'}
+                        {item.latestPrice != null ? formatPriceExact(item.latestPrice) : '-'}
                       </p>
                     </div>
                   </div>
