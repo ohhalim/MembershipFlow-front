@@ -12,8 +12,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
 
 const FEATURES = [
   { Icon: BarChart2, title: '시세 차트', desc: `${EXCHANGE_COUNT}개 거래소\n시세 비교` },
-  { Icon: Bell,      title: '목표가 알림', desc: '원하는 가격에\n바로 알림' },
-  { Icon: TrendingUp, title: '실시간 랭킹', desc: '상승·하락\n순위 확인' },
+  { Icon: Bell,      title: '목표가 알림', desc: '목표가 이하이면\n알림' },
+  { Icon: TrendingUp, title: '시세 랭킹', desc: '상승·하락\n순위 확인' },
 ] as const
 
 export default function LoginPage() {
@@ -37,9 +37,9 @@ export default function LoginPage() {
             <p className="mb-2 text-sm font-semibold text-blue-600 lg:text-base">{EXCHANGE_COUNT}개 회원권 거래소 시세를 한눈에 비교</p>
             <h1 className="mb-4 text-3xl font-extrabold text-gray-900 lg:text-5xl lg:leading-tight">MembershipFlow</h1>
             <p className="mb-3 text-sm text-gray-500 lg:text-lg lg:leading-relaxed">
-              골프 회원권 최저가를 찾고<br className="hidden lg:block" /> 원하는 가격에 도달하면 바로 알려드려요.
+              매일 오전 7시에 시세를 확인하고<br /> 목표가 이하이면 알려드립니다.
             </p>
-            <p className="mb-10 text-xs text-gray-400 lg:text-sm">여러 거래소 시세를 직접 확인하는 시간을 줄여드립니다.</p>
+            <p className="mb-10 text-xs text-gray-500 lg:text-sm">여러 거래소 시세를 직접 확인하는 시간을 줄여드립니다.</p>
           </div>
 
           {/* Feature icons */}
@@ -50,7 +50,7 @@ export default function LoginPage() {
                   <Icon size={22} className="text-gray-600" />
                 </div>
                 <p className="text-xs font-semibold text-gray-700 lg:text-sm">{title}</p>
-                <p className="whitespace-pre-line text-center text-[10px] leading-relaxed text-gray-400 lg:text-left lg:text-xs">{desc}</p>
+                <p className="whitespace-pre-line text-center text-xs leading-relaxed text-gray-500 lg:text-left">{desc}</p>
               </div>
             ))}
           </div>
@@ -79,11 +79,11 @@ export default function LoginPage() {
           </svg>
           Google로 계속하기
             </Button>
-            <p className="text-center text-[10px] text-gray-400">
+            <p className="text-center text-xs text-gray-500">
               로그인 시{' '}
-              <Link href="/terms" className="underline hover:text-gray-600">이용약관</Link>
+              <Link href="/terms" className="underline hover:text-gray-700">이용약관</Link>
               {' '}및{' '}
-              <Link href="/privacy" className="underline hover:text-gray-600">개인정보처리방침</Link>
+              <Link href="/privacy" className="underline hover:text-gray-700">개인정보처리방침</Link>
               에 동의합니다.
             </p>
           </div>
