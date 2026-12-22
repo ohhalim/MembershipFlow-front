@@ -30,8 +30,8 @@ export const subscriptionApi = {
     )
   },
 
-  getMySubscription(): Promise<MySubscription> {
-    return apiClient.get('/api/v1/subscriptions/me', mySubscriptionSchema)
+  getMySubscription(): Promise<MySubscription | null> {
+    return apiClient.get('/api/v1/subscriptions/me', mySubscriptionSchema.nullable())
   },
 
   async cancel(): Promise<void> {

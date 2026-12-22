@@ -19,7 +19,7 @@ describe('coupon', () => {
       ok: true,
       status: 200,
       statusText: 'OK',
-      json: async () => body,
+      text: async () => JSON.stringify(body),
     } as Response)
 
     await expect(couponApi.getMyCoupons()).resolves.toEqual(body)
