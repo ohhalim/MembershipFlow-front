@@ -26,10 +26,11 @@ jest.mock('@paddle/paddle-js', () => ({
 }))
 
 const mockCreatePaddleTransaction = jest.fn()
+const mockCancel = jest.fn()
 jest.mock('@/lib/api/subscription', () => ({
   subscriptionApi: {
     createPaddleTransaction: (...args: unknown[]) => mockCreatePaddleTransaction(...args),
-    cancel: jest.fn(),
+    cancel: () => mockCancel(),
   },
 }))
 
@@ -226,6 +227,75 @@ describe('SubscriptionPage', () => {
     expect(screen.getByText(/이용 종료일: 2026-08-25/)).toBeInTheDocument()
     expect(screen.getByText('현재 플랜')).toBeInTheDocument()
     expect(screen.getByText('이용 종료일까지 현재 구독을 사용할 수 있어요.')).toBeInTheDocument()
+  })
+
+  describe('먼저 해지해야 하는 구독', () => {
+    const unpaid = {
+      id: 1,
+      plan: { id: 1, code: 'MONTHLY', name: '월간 구독', price: 10000, billingCycle: 'MONTHLY' },
+      status: 'PAYMENT_FAILED',
+      serviceActive: false,
+      cancelRequired: true,
+      serviceEndsAt: null,
+      startedAt: '2026-11-22T00:00:00',
+      nextBillingAt: '2026-12-22T00:00:00',
+      cardCompany: null, cardNumberMasked: null, cancelledAt: null,
+    }
+    let confirmSpy: jest.SpyInstance
+
+    beforeEach(() => {
+      confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(true)
+      mockCancel.mockReset()
+    })
+
+    afterEach(() => confirmSpy.mockRestore())
+
+    it('결제 화면 대신 상태 설명과 해지 버튼을 표시한다', () => {
+      mockUseMySub.mockReturnValue({ data: unpaid, isLoading: false, mutate: jest.fn() })
+      mockUseCoupons.mockReturnValue({ data: [availableCoupon], mutate: jest.fn() })
+      render(<SubscriptionPage />)
+
+      expect(screen.getByText('결제 실패')).toBeInTheDocument()
+      expect(screen.getByText(/결제가 완료되지 않아 유료 기능을 사용할 수 없어요/)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '구독 해지하기' })).toBeEnabled()
+      expect(screen.queryByText(/다음 결제/)).not.toBeInTheDocument()
+      expect(screen.queryByText('플랜 선택')).not.toBeInTheDocument()
+      expect(screen.queryByText(/출석 할인권/)).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: '플랜을 선택해주세요' })).not.toBeInTheDocument()
+    })
+
+    it('바로 해지된다고 확인받고 해지한다', async () => {
+      const mutate = jest.fn()
+      mockUseMySub.mockReturnValue({ data: unpaid, isLoading: false, mutate })
+      render(<SubscriptionPage />)
+
+      fireEvent.click(screen.getByRole('button', { name: '구독 해지하기' }))
+
+      await waitFor(() => expect(mutate).toHaveBeenCalled())
+      expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('바로 해지되고'))
+      expect(mockCancel).toHaveBeenCalledTimes(1)
+    })
+
+    it('해지에 실패하면 서버가 보낸 이유를 표시한다', async () => {
+      mockCancel.mockRejectedValue(new Error('결제 서비스 연결이 원활하지 않습니다.'))
+      mockUseMySub.mockReturnValue({ data: unpaid, isLoading: false, mutate: jest.fn() })
+      render(<SubscriptionPage />)
+
+      fireEvent.click(screen.getByRole('button', { name: '구독 해지하기' }))
+
+      expect(await screen.findByText('결제 서비스 연결이 원활하지 않습니다.')).toBeInTheDocument()
+    })
+
+    it('서버가 해지를 요구하지 않는 결제 실패 구독은 새 결제를 시작할 수 있다', () => {
+      mockUseMySub.mockReturnValue({
+        data: { ...unpaid, cancelRequired: undefined }, isLoading: false, mutate: jest.fn(),
+      })
+      render(<SubscriptionPage />)
+
+      expect(screen.getByText('플랜 선택')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '플랜을 선택해주세요' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: '구독 해지하기' })).not.toBeInTheDocument()
+    })
   })
 
   it('로딩 중 스켈레톤을 표시한다', () => {

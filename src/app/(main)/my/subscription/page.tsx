@@ -64,7 +64,9 @@ function SubscriptionPageContent() {
   const [success, setSuccess] = useState(() => searchParams.get('success') === '1')
 
   const serviceActive = mySubscription?.serviceActive ?? false
-  const coupon = serviceActive ? null : checkoutCoupon(coupons)
+  const cancelRequired = mySubscription?.cancelRequired ?? false
+  const canCheckout = !serviceActive && !cancelRequired
+  const coupon = canCheckout ? checkoutCoupon(coupons) : null
   const discountRate = confirmedDiscountRate !== undefined
     ? confirmedDiscountRate
     : coupon?.discountRate ?? null
@@ -169,13 +171,17 @@ function SubscriptionPageContent() {
   }
 
   async function handleCancel() {
-    if (!confirm('구독을 해지하시겠어요? 현재 기간까지는 이용 가능해요.')) return
+    const question = cancelRequired
+      ? '구독을 해지하시겠어요? 바로 해지되고, 해지 후에 다시 구독할 수 있어요.'
+      : '구독을 해지하시겠어요? 현재 기간까지는 이용 가능해요.'
+    if (!confirm(question)) return
     setLoading(true)
+    setError(null)
     try {
       await subscriptionApi.cancel()
       await mutate()
-    } catch {
-      setError('해지 중 오류가 발생했어요')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '해지 중 오류가 발생했어요')
     } finally {
       setLoading(false)
     }
@@ -212,17 +218,27 @@ function SubscriptionPageContent() {
               {formatPrice(mySubscription.plan.price)} / {billingCycleUnit(mySubscription.plan.billingCycle)}
               {cancelled && mySubscription.serviceEndsAt
                 ? ` · 이용 종료일: ${mySubscription.serviceEndsAt.slice(0, 10)}`
-                : mySubscription.nextBillingAt
+                : mySubscription.nextBillingAt && !cancelRequired
                   ? ` · 다음 결제: ${mySubscription.nextBillingAt.slice(0, 10)}`
                   : ''}
             </p>
+            {cancelRequired && (
+              <p className="mt-2 text-xs leading-relaxed text-gray-700">
+                {mySubscription.status === 'SUSPENDED'
+                  ? '구독이 일시정지되어 유료 기능을 사용할 수 없어요.'
+                  : '결제가 완료되지 않아 유료 기능을 사용할 수 없어요.'}{' '}
+                다시 구독하려면 지금 구독을 먼저 해지해주세요.
+              </p>
+            )}
           </div>
         )}
 
         {/* 플랜 목록 */}
-        <h2 className="text-sm font-semibold text-gray-700 mb-3">
-          {serviceActive ? '현재 플랜' : '플랜 선택'}
-        </h2>
+        {!cancelRequired && (
+          <h2 className="text-sm font-semibold text-gray-700 mb-3">
+            {serviceActive ? '현재 플랜' : '플랜 선택'}
+          </h2>
+        )}
 
         {coupon && (
           <p className="mb-3 rounded-xl bg-blue-50 px-3 py-2 text-xs text-blue-700">
@@ -230,7 +246,7 @@ function SubscriptionPageContent() {
           </p>
         )}
 
-        {plansLoading ? (
+        {cancelRequired ? null : plansLoading ? (
           <div className="space-y-3 mb-6">
             {[1, 2].map((i) => <Skeleton key={i} className="w-full h-24 rounded-2xl" />)}
           </div>
@@ -298,7 +314,7 @@ function SubscriptionPageContent() {
           <p className="mb-4 text-xs text-gray-500">구독 정보를 불러오지 못했어요. 결제 상태를 확인한 뒤 다시 시도해주세요.</p>
         )}
 
-        {!serviceActive && selectedPlan && (
+        {canCheckout && selectedPlan && (
           <div className="mb-4 rounded-2xl border border-gray-200 bg-gray-50 p-4">
             <div className="flex items-center justify-between text-sm">
               <span className="font-medium text-gray-700">최초 결제 금액</span>
@@ -338,7 +354,7 @@ function SubscriptionPageContent() {
         )}
 
         {/* CTA */}
-        {!serviceActive ? (
+        {canCheckout ? (
           <Button
             fullWidth
             size="lg"
@@ -350,6 +366,10 @@ function SubscriptionPageContent() {
               : selectedPlan
                 ? `${firstPaymentLabel} 결제하고 ${selectedPlan.name} 시작하기`
                 : '플랜을 선택해주세요'}
+          </Button>
+        ) : cancelRequired ? (
+          <Button fullWidth size="lg" onClick={handleCancel} disabled={loading}>
+            {loading ? '처리 중...' : '구독 해지하기'}
           </Button>
         ) : canCancel ? (
           <button
