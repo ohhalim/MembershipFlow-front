@@ -21,6 +21,13 @@ const plan = { id: 1, code: 'MONTHLY', name: '월간 구독', price: 10_000, bil
 
 const RESPONSES: Record<string, unknown> = {
   '/api/v1/auth/me': { id: 1, email: 'test@example.com', name: '테스터' },
+  '/api/v1/auth/profile': {
+    name: '테스터',
+    email: 'test@example.com',
+    profileImageUrl: null,
+    provider: 'GOOGLE',
+    joinedAt: '2026-06-27T15:30:00',
+  },
   '/api/v1/courses': {
     content: [{ ...course, sourcePrices: [{ source: '동아골프', price: 1_045_000_000 }] }],
     last: true,
@@ -82,6 +89,7 @@ const PAGES: [string, string][] = [
   ['/watchlist', '관심 종목'],
   ['/my', '구독 관리'],
   ['/my/subscription', '월간 구독'],
+  ['/my/profile', '가입일'],
 ]
 
 for (const [path, content] of PAGES) {
