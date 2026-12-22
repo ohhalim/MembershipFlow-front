@@ -1,4 +1,4 @@
-import { formatPrice, formatPriceCompact, formatChangeRate, changeRateColor, priceGap, formatMembershipType, daysSince, isStale, formatStaleness, formatWon, discountedPrice } from '../utils'
+import { formatPrice, formatPriceCompact, formatPriceExact, formatCollectedAt, formatChangeRate, changeRateColor, priceGap, formatMembershipType, daysSince, isStale, formatStaleness, formatWon, discountedPrice } from '../utils'
 
 function daysAgoIso(days: number): string {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
@@ -46,6 +46,32 @@ describe('formatPriceCompact', () => {
   })
   it('1억 미만은 만원 단위', () => {
     expect(formatPriceCompact(9_000_000)).toBe('900만')
+  })
+})
+
+describe('formatPriceExact', () => {
+  it.each([
+    [1_045_000_000, '10억 4,500만'],
+    [1_050_000_000, '10억 5,000만'],
+    [2_700_000_000, '27억'],
+    [88_000_000, '8,800만'],
+  ])('%d원을 반올림하지 않고 %s으로 표시한다', (price, expected) => {
+    expect(formatPriceExact(price)).toBe(expected)
+  })
+})
+
+describe('formatCollectedAt', () => {
+  it.each([
+    ['2026-12-22T07:00:11', '12월 22일 오전 7시 수집'],
+    ['2026-01-05T00:10:00', '1월 5일 오전 12시 수집'],
+    ['2026-01-05T12:10:00', '1월 5일 오후 12시 수집'],
+    ['2026-01-05T19:10:00', '1월 5일 오후 7시 수집'],
+  ])('%s를 %s으로 표시한다', (value, expected) => {
+    expect(formatCollectedAt(value)).toBe(expected)
+  })
+
+  it('시각이 없는 값은 표시하지 않는다', () => {
+    expect(formatCollectedAt('2026-07-08')).toBeNull()
   })
 })
 
