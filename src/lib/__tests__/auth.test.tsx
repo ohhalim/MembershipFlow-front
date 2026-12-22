@@ -8,7 +8,12 @@ const mockFetch = jest.fn()
 const user = { id: 1, email: 'test@test.com', name: '테스터' }
 
 function response(status: number, body?: unknown) {
-  return { ok: status >= 200 && status < 300, status, json: async () => body }
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+    text: async () => JSON.stringify(body),
+  }
 }
 
 /** 테스트마다 SWR 전역 캐시를 격리한다 */

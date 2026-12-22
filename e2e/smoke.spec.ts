@@ -145,3 +145,16 @@ test('미로그인 사용자에게 구독 상품과 결제 조건을 공개한�
   await expect(page.getByText(/다음 결제일 전까지 언제든 해지/)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Google 로그인 후 구독하기' })).toBeVisible()
 })
+
+test('구독 이력이 없는 회원이 상품을 고르고 동의하면 결제 버튼을 누를 수 있다', async ({ page }) => {
+  await mockApi(page)
+  await page.route('**/api/v1/subscriptions/me', (route) => route.fulfill({ status: 200, body: '' }))
+  await page.goto('/my/subscription')
+
+  await page.getByRole('button', { name: /월간 구독/ }).click()
+  const pay = page.getByRole('button', { name: /결제하고/ })
+  await page.getByRole('checkbox').check()
+
+  await expect(pay).toBeEnabled()
+  await expect(page.getByText('구독 정보를 불러오지 못했어요')).toHaveCount(0)
+})
