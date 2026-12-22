@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { AGENT_GREETING, AgentChat } from '../AgentChat'
+import { AGENT_EXAMPLES, AGENT_GREETING, AgentChat } from '../AgentChat'
 import { AgentError, type AgentChatResponse } from '@/lib/api/agent'
 import { ApiError } from '@/lib/api/client'
 
@@ -210,6 +210,29 @@ describe('AgentChat', () => {
     })
 
     expect(screen.getByRole('alert')).toHaveTextContent('마이크 권한을 허용해 주세요.')
+  })
+
+  it('예시 질문을 누르면 바로 보내고 예시를 숨긴다', async () => {
+    mockChat.mockResolvedValue(response({ proposal: null }))
+    render(<AgentChat />)
+    openChat()
+
+    fireEvent.click(screen.getByRole('button', { name: AGENT_EXAMPLES[0] }))
+
+    await waitFor(() => expect(mockChat).toHaveBeenCalledWith([{ role: 'user', content: AGENT_EXAMPLES[0] }]))
+    expect(await screen.findByText('레이크사이드CC 1억 원 이하 알림을 제안드립니다.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: AGENT_EXAMPLES[1] })).not.toBeInTheDocument()
+  })
+
+  it('창 바깥을 누르면 닫고 창 안쪽을 누르면 유지한다', () => {
+    render(<AgentChat />)
+    openChat()
+
+    fireEvent.mouseDown(screen.getByRole('dialog', { name: '가격 알림 도우미' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    fireEvent.mouseDown(screen.getByTestId('agent-chat-backdrop'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('Esc를 누르면 닫는다', () => {
