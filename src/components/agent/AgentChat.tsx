@@ -21,6 +21,12 @@ import { cn } from '@/lib/cn'
 export const AGENT_GREETING =
   '골프장 이름과 목표가를 말씀해 주세요. 예: 레이크사이드 1억 아래면 알려줘'
 
+export const AGENT_EXAMPLES = [
+  '레이크사이드 지금 얼마야?',
+  '레이크사이드 9억 아래면 알려줘',
+  '내 관심 종목 보여줘',
+]
+
 interface ChatMessage {
   id: number
   role: 'user' | 'assistant' | 'notice'
@@ -59,6 +65,7 @@ function AgentChatPanel() {
   const [remaining, setRemaining] = useState<number | null>(null)
   const [proposals, setProposals] = useState<Record<number, ProposalStatus>>({})
   const nextId = useRef(1)
+  const dialogRef = useRef<HTMLElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const { add, update } = useWatchlist(false)
@@ -83,9 +90,18 @@ function AgentChatPanel() {
     return id
   }
 
-  async function send(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const content = input.trim()
+    void send(input)
+  }
+
+  function sendExample(example: string) {
+    dialogRef.current?.focus()
+    void send(example)
+  }
+
+  async function send(text: string) {
+    const content = text.trim()
     if (!content || pending) return
     if (speech.listening) speech.stop()
     const userMessage: ChatMessage = { id: newId(), role: 'user', content }
@@ -149,107 +165,132 @@ function AgentChatPanel() {
   }
 
   return (
-    <section
-      role="dialog"
-      aria-label="가격 알림 도우미"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') setOpen(false)
+    <div
+      data-testid="agent-chat-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setOpen(false)
       }}
-      className="fixed z-40 inset-x-4 bottom-20 sm:inset-x-auto sm:right-4 sm:w-96 lg:bottom-6 lg:right-[19.5rem] h-[min(32rem,calc(100dvh_-_7rem))] flex flex-col rounded-2xl bg-white shadow-2xl border border-gray-100"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 lg:pl-56 lg:pr-76"
     >
-      <header className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-        <div className="flex items-center gap-2">
-          <Bot size={18} className="text-blue-500" />
-          <h2 className="text-sm font-semibold text-gray-900">가격 알림 도우미</h2>
-        </div>
-        <button
-          type="button"
-          aria-label="닫기"
-          onClick={() => setOpen(false)}
-          className="p-1 rounded-lg text-gray-500 hover:bg-gray-100"
-        >
-          <X size={18} />
-        </button>
-      </header>
+      <section
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="가격 알림 도우미"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setOpen(false)
+        }}
+        className="flex h-[min(44rem,100%)] w-full max-w-2xl flex-col rounded-2xl border border-gray-100 bg-white shadow-2xl outline-none"
+      >
+        <header className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+          <div className="flex items-center gap-2">
+            <Bot size={18} className="text-blue-500" />
+            <h2 className="text-sm font-semibold text-gray-900">가격 알림 도우미</h2>
+          </div>
+          <button
+            type="button"
+            aria-label="닫기"
+            onClick={() => setOpen(false)}
+            className="p-1 rounded-lg text-gray-500 hover:bg-gray-100"
+          >
+            <X size={18} />
+          </button>
+        </header>
 
-      <div ref={listRef} aria-live="polite" className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
-        <p className="max-w-[85%] rounded-2xl rounded-tl-sm bg-gray-100 px-3 py-2 text-sm text-gray-800">
-          {AGENT_GREETING}
-        </p>
-        {messages.map((message) => (
-          <div key={message.id} className={cn('flex', message.role === 'user' && 'justify-end')}>
-            {message.role === 'notice' ? (
-              <p role="alert" className="text-xs text-red-600">
-                {message.content}
-              </p>
-            ) : (
-              <div className="max-w-[85%]">
-                <p
-                  className={cn(
-                    'whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm',
-                    message.role === 'user'
-                      ? 'rounded-tr-sm bg-blue-500 text-white'
-                      : 'rounded-tl-sm bg-gray-100 text-gray-800',
-                  )}
+        <div ref={listRef} aria-live="polite" className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+          <p className="max-w-[85%] rounded-2xl rounded-tl-sm bg-gray-100 px-3 py-2 text-sm text-gray-800">
+            {AGENT_GREETING}
+          </p>
+          {messages.length === 0 && (
+            <div className="flex flex-wrap gap-2">
+              {AGENT_EXAMPLES.map((example) => (
+                <button
+                  key={example}
+                  type="button"
+                  onClick={() => sendExample(example)}
+                  className="rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
                 >
+                  {example}
+                </button>
+              ))}
+            </div>
+          )}
+          {messages.map((message) => (
+            <div key={message.id} className={cn('flex', message.role === 'user' && 'justify-end')}>
+              {message.role === 'notice' ? (
+                <p role="alert" className="text-xs text-red-600">
                   {message.content}
                 </p>
-                {message.proposal && (
-                  <ProposalCard
-                    proposal={message.proposal}
-                    status={proposals[message.id] ?? IDLE_PROPOSAL}
-                    onConfirm={() => confirm(message.id, message.proposal as AgentProposal)}
-                  />
-                )}
-              </div>
-            )}
-          </div>
-        ))}
-        {pending && <p className="text-xs text-gray-400">답변을 준비하고 있습니다…</p>}
-      </div>
-
-      <form onSubmit={send} className="border-t border-gray-100 px-3 py-2">
-        <div className="flex items-center gap-2">
-          {speech.supported && (
-            <button
-              type="button"
-              aria-label={speech.listening ? '음성 입력 중지' : '음성으로 입력'}
-              aria-pressed={speech.listening}
-              onClick={speech.listening ? speech.stop : speech.start}
-              className={cn(
-                'p-2 rounded-full',
-                speech.listening ? 'bg-red-50 text-red-500 animate-pulse' : 'text-gray-500 hover:bg-gray-100',
+              ) : (
+                <div className="max-w-[85%]">
+                  <p
+                    className={cn(
+                      'whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm',
+                      message.role === 'user'
+                        ? 'rounded-tr-sm bg-blue-500 text-white'
+                        : 'rounded-tl-sm bg-gray-100 text-gray-800',
+                    )}
+                  >
+                    {message.content}
+                  </p>
+                  {message.proposal && (
+                    <ProposalCard
+                      proposal={message.proposal}
+                      status={proposals[message.id] ?? IDLE_PROPOSAL}
+                      onConfirm={() => confirm(message.id, message.proposal as AgentProposal)}
+                    />
+                  )}
+                </div>
               )}
+            </div>
+          ))}
+          {pending && <p className="text-xs text-gray-400">답변을 준비하고 있습니다…</p>}
+        </div>
+
+        <form onSubmit={submit} className="border-t border-gray-100 px-3 py-2">
+          <div className="flex items-center gap-2">
+            {speech.supported && (
+              <button
+                type="button"
+                aria-label={speech.listening ? '음성 입력 중지' : '음성으로 입력'}
+                aria-pressed={speech.listening}
+                onClick={speech.listening ? speech.stop : speech.start}
+                className={cn(
+                  'p-2 rounded-full',
+                  speech.listening ? 'bg-red-50 text-red-500 animate-pulse' : 'text-gray-500 hover:bg-gray-100',
+                )}
+              >
+                {speech.listening ? <Square size={18} /> : <Mic size={18} />}
+              </button>
+            )}
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              maxLength={AGENT_MESSAGE_MAX_LENGTH}
+              placeholder={speech.listening ? '듣고 있습니다…' : '예: 레이크사이드 1억 아래면 알려줘'}
+              aria-label="메시지"
+              className="flex-1 min-w-0 rounded-xl bg-gray-50 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+            />
+            <button
+              type="submit"
+              aria-label="보내기"
+              disabled={pending || !input.trim()}
+              className="p-2 rounded-full text-blue-500 hover:bg-blue-50 disabled:text-gray-300 disabled:hover:bg-transparent"
             >
-              {speech.listening ? <Square size={18} /> : <Mic size={18} />}
+              <Send size={18} />
             </button>
-          )}
-          <input
-            ref={inputRef}
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            maxLength={AGENT_MESSAGE_MAX_LENGTH}
-            placeholder={speech.listening ? '듣고 있습니다…' : '예: 레이크사이드 1억 아래면 알려줘'}
-            aria-label="메시지"
-            className="flex-1 min-w-0 rounded-xl bg-gray-50 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-200"
-          />
-          <button
-            type="submit"
-            aria-label="보내기"
-            disabled={pending || !input.trim()}
-            className="p-2 rounded-full text-blue-500 hover:bg-blue-50 disabled:text-gray-300 disabled:hover:bg-transparent"
-          >
-            <Send size={18} />
-          </button>
-        </div>
-        <div className="mt-1 flex justify-between text-[11px] text-gray-400">
-          <span role={speech.error ? 'alert' : undefined} className={cn(speech.error && 'text-red-500')}>
-            {speech.error ?? '등록은 확인 카드의 버튼을 눌러야 저장됩니다'}
-          </span>
-          {remaining !== null && <span>오늘 남은 횟수 {remaining}회</span>}
-        </div>
-      </form>
-    </section>
+          </div>
+          <div className="mt-1 flex justify-between text-[11px] text-gray-400">
+            <span role={speech.error ? 'alert' : undefined} className={cn(speech.error && 'text-red-500')}>
+              {speech.error ?? '등록은 확인 카드의 버튼을 눌러야 저장됩니다'}
+            </span>
+            {remaining !== null && <span>오늘 남은 횟수 {remaining}회</span>}
+          </div>
+        </form>
+      </section>
+    </div>
   )
 }
 
