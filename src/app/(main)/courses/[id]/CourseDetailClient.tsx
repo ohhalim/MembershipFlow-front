@@ -19,6 +19,9 @@ import { cn } from '@/lib/cn'
 import type { ChartPeriod, CourseInfo } from '@/lib/types'
 import { courseDisplayMeta, courseDisplayTitle } from '@/lib/courseDisplay'
 import { useAuth } from '@/lib/auth'
+import { ApiError } from '@/lib/api/client'
+import { proposalErrorMessage } from '@/lib/api/agent'
+import { rememberPostLoginPath } from '@/lib/postLoginRedirect'
 import { calculatePriceChartDomain } from '@/lib/priceChart'
 import { lowPriceNotice } from '@/lib/lowPriceNotice'
 import { streetAddress } from '@/lib/courseInfo'
@@ -31,12 +34,19 @@ const PERIODS: { label: string; value: ChartPeriod }[] = [
   { label: '1년', value: '1y' },
 ]
 
+interface WatchNotice {
+  message: string
+  failed?: boolean
+  limitReached?: boolean
+}
+
 export function CourseDetailClient() {
   const params = useParams()
   const router = useRouter()
   const id = Number(params.id)
   const [period, setPeriod] = useState<ChartPeriod>('1m')
   const [heartLoading, setHeartLoading] = useState(false)
+  const [watchNotice, setWatchNotice] = useState<WatchNotice | null>(null)
   const { isAuthenticated, isLoading: authLoading } = useAuth()
 
   const { data: course, isLoading: courseLoading, error: courseError, mutate: retryCourse } = useCourseDetail(id)
@@ -61,17 +71,23 @@ export function CourseDetailClient() {
 
   async function handleToggleWatchlist() {
     if (!isAuthenticated) {
+      rememberPostLoginPath(`/courses/${id}`)
       router.push('/login')
       return
     }
     if (heartLoading) return
     setHeartLoading(true)
+    setWatchNotice(null)
     try {
       if (isWatched) {
         await removeWatch(watchlistItem.id)
+        setWatchNotice({ message: '관심 종목에서 삭제했습니다.' })
       } else {
         await addWatch({ courseId: id, targetPrice: null, alertYn: false })
+        setWatchNotice({ message: '관심 종목에 추가했습니다.' })
       }
+    } catch (error) {
+      setWatchNotice(watchFailureNotice(error, isWatched))
     } finally {
       setHeartLoading(false)
     }
@@ -133,6 +149,27 @@ export function CourseDetailClient() {
           </button>
         }
       />
+
+      <div role="status" className="px-4">
+        {watchNotice && (
+          <p
+            className={cn(
+              'rounded-lg px-3 py-2 text-sm',
+              watchNotice.failed ? 'bg-amber-50 text-amber-800' : 'bg-blue-50 text-blue-700',
+            )}
+          >
+            {watchNotice.message}
+            {watchNotice.limitReached && (
+              <>
+                {' '}
+                <Link href="/pricing" className="whitespace-nowrap font-semibold underline underline-offset-2">
+                  구독 상품 보기
+                </Link>
+              </>
+            )}
+          </p>
+        )}
+      </div>
 
       <div className="px-4 pt-4 pb-6">
         {/* 가격 헤더 */}
@@ -325,6 +362,21 @@ export function CourseDetailClient() {
 /** 원 단위 숫자를 "68,000원" 형식으로 변환 */
 function formatWon(value: number): string {
   return `${value.toLocaleString()}원`
+}
+
+function watchFailureNotice(error: unknown, removing: boolean): WatchNotice {
+  const code = error instanceof ApiError ? error.code : null
+  if (code === 'WATCHLIST_LIMIT_EXCEEDED' || code === 'WATCHLIST_ALREADY_EXISTS') {
+    return {
+      message: proposalErrorMessage(error),
+      failed: true,
+      limitReached: code === 'WATCHLIST_LIMIT_EXCEEDED',
+    }
+  }
+  return {
+    message: `관심 종목${removing ? '에서 삭제' : '에 추가'}하지 못했습니다. 잠시 뒤 다시 시도해 주세요.`,
+    failed: true,
+  }
 }
 
 function priceLabel(sourceCount: number, lowestNames: string[]): string {

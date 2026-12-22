@@ -6,16 +6,28 @@ import { useRouter } from 'next/navigation'
 import { Plus, Trash2, Bell } from 'lucide-react'
 import { Header } from '@/components/layout/Header'
 import { useAuth } from '@/lib/auth'
+import { Badge } from '@/components/ui/Badge'
 import { Toggle } from '@/components/ui/Toggle'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { cn } from '@/lib/cn'
 import { useWatchlist } from '@/lib/hooks/useWatchlist'
-import { formatPrice, formatPriceExact, priceGap, changeRateColor } from '@/lib/utils'
+import { formatPrice, formatPriceExact, formatWon } from '@/lib/utils'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
+import { CourseSummaryLine } from '@/components/course/CourseSummaryLine'
 import { AccessRequirementState } from '@/components/layout/AccessGate'
 import { useMySubscription } from '@/lib/hooks/useSubscription'
 import { RetryNotice } from '@/components/ui/RetryNotice'
 import { SUBSCRIPTION_CHECK_FAILED, subscriptionCheckFailed } from '@/lib/subscriptionStatus'
+
+function parseWon(value: string): number | null {
+  const digits = value.replaceAll(',', '').trim()
+  if (!/^\d+$/.test(digits)) return null
+  const amount = Number(digits)
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : null
+}
+
+function readableWon(amount: number): string {
+  return amount % 10_000 === 0 ? formatPrice(amount) : formatWon(amount)
+}
 
 export default function WatchlistPage() {
   const router = useRouter()
@@ -72,7 +84,12 @@ export default function WatchlistPage() {
       setErrors((prev) => ({ ...prev, [id]: '목표가를 먼저 입력해주세요.' }))
       return
     }
-    await update(id, { alertYn: !current, targetPrice })
+    setErrors((prev) => ({ ...prev, [id]: '' }))
+    try {
+      await update(id, { alertYn: !current, targetPrice })
+    } catch {
+      setErrors((prev) => ({ ...prev, [id]: '알림 설정을 바꾸지 못했습니다. 잠시 뒤 다시 시도해 주세요.' }))
+    }
   }
 
   async function handleSaveTarget(
@@ -81,10 +98,9 @@ export default function WatchlistPage() {
     alertYn: boolean,
   ) {
     event.preventDefault()
-    const rawValue = targetDrafts[id]?.replaceAll(',', '').trim() ?? ''
-    const targetPrice = Number(rawValue)
+    const targetPrice = parseWon(targetDrafts[id] ?? '')
 
-    if (!/^\d+$/.test(rawValue) || !Number.isSafeInteger(targetPrice) || targetPrice <= 0) {
+    if (targetPrice === null) {
       setErrors((prev) => ({ ...prev, [id]: '목표가는 1원 이상의 숫자로 입력해주세요.' }))
       return
     }
@@ -102,8 +118,11 @@ export default function WatchlistPage() {
 
   async function handleDelete(id: number) {
     setDeletingId(id)
+    setErrors((prev) => ({ ...prev, [id]: '' }))
     try {
       await remove(id)
+    } catch {
+      setErrors((prev) => ({ ...prev, [id]: '관심 종목에서 삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.' }))
     } finally {
       setDeletingId(null)
     }
@@ -155,9 +174,11 @@ export default function WatchlistPage() {
         ) : (
           <div className="space-y-3">
             {items?.map((item) => {
-              const gap = item.targetPrice != null && item.latestPrice != null
-                ? priceGap(item.targetPrice, item.latestPrice)
+              const remaining = item.targetPrice != null && item.latestPrice != null
+                ? item.latestPrice - item.targetPrice
                 : null
+              const draft = targetDrafts[item.id]
+              const typedAmount = draft === undefined ? null : parseWon(draft)
 
               return (
                 <div
@@ -168,7 +189,7 @@ export default function WatchlistPage() {
                   <div className="flex items-start justify-between mb-2">
                     <Link href={`/courses/${item.courseId}`} className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-gray-900 truncate">{courseDisplayTitle(item.courseName)}</p>
-                      <p className="text-xs text-gray-400 mt-0.5">{item.region}</p>
+                      <CourseSummaryLine name={item.courseName} region={item.region} className="mt-0.5" />
                     </Link>
                     <div className="text-right ml-3">
                       <p className="text-sm font-bold text-gray-900">
@@ -179,17 +200,17 @@ export default function WatchlistPage() {
 
                   {/* 목표가 */}
                   <div className="mb-3 rounded-xl bg-gray-50 px-3 py-2.5">
-                    <div className="mb-2 flex items-center justify-between">
+                    <div className="mb-2 flex items-start justify-between">
                       <span className="text-xs text-gray-500">목표가</span>
                       {item.targetPrice != null && (
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-gray-800">
-                            {formatPrice(item.targetPrice)}
-                          </span>
-                          {gap != null && (
-                            <span className={cn('text-[10px] font-medium', changeRateColor(gap))}>
-                              {gap > 0 ? `▲${gap}%` : gap < 0 ? `▼${Math.abs(gap)}%` : '목표 도달'}
-                            </span>
+                        <div className="text-right">
+                          <p className="text-xs font-semibold text-gray-800">
+                            {readableWon(item.targetPrice)}
+                          </p>
+                          {remaining != null && (
+                            remaining <= 0
+                              ? <Badge variant="green" className="mt-1">목표가 도달</Badge>
+                              : <p className="mt-1 text-xs text-gray-600">목표가까지 {readableWon(remaining)} 남음</p>
                           )}
                         </div>
                       )}
@@ -204,22 +225,35 @@ export default function WatchlistPage() {
                         id={`target-price-${item.id}`}
                         inputMode="numeric"
                         pattern="[0-9,]*"
-                        placeholder="예: 120000000"
-                        value={targetDrafts[item.id] ?? item.targetPrice?.toString() ?? ''}
+                        placeholder="예: 120,000,000"
+                        value={draft ?? item.targetPrice?.toLocaleString('ko-KR') ?? ''}
                         onChange={(event) => setTargetDrafts((prev) => ({
                           ...prev,
                           [item.id]: event.target.value,
                         }))}
-                        className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-900 outline-none focus:border-blue-400"
+                        onBlur={() => {
+                          if (typedAmount === null) return
+                          setTargetDrafts((prev) => ({
+                            ...prev,
+                            [item.id]: typedAmount.toLocaleString('ko-KR'),
+                          }))
+                        }}
+                        aria-describedby={typedAmount === null ? undefined : `target-price-${item.id}-hint`}
+                        className="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 text-base text-gray-900 outline-none focus:border-blue-400"
                       />
                       <button
                         type="submit"
                         disabled={savingId === item.id}
-                        className="rounded-lg bg-blue-500 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                        className="min-h-11 rounded-lg bg-blue-500 px-4 text-sm font-semibold text-white disabled:opacity-50"
                       >
                         {savingId === item.id ? '저장 중' : '저장'}
                       </button>
                     </form>
+                    {typedAmount !== null && (
+                      <p id={`target-price-${item.id}-hint`} className="mt-1.5 text-xs text-gray-600">
+                        입력한 금액: {readableWon(typedAmount)}
+                      </p>
+                    )}
                     {errors[item.id] && (
                       <p role="alert" className="mt-1.5 text-xs text-red-500">{errors[item.id]}</p>
                     )}

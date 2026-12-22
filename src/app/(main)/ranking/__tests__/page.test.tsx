@@ -33,6 +33,20 @@ describe('RankingPage', () => {
     expect(screen.getByText('제주 CC')).toBeInTheDocument()
   })
 
+  it('같은 골프장의 다른 상품을 구분할 수 있게 상품 정보를 표시한다', () => {
+    mockUseRankingInfinite.mockReturnValue({
+      items: [
+        { ...mockRanking[0], courseName: '오펠(14,000)', region: null, membershipType: 'REGULAR' },
+        { ...mockRanking[1], courseName: '오펠프리미엄(19000)', region: null, membershipType: 'PREFERRED' },
+      ],
+      isLoading: false, isLoadingMore: false, hasMore: false, loadMore: jest.fn(), total: 2,
+    })
+    render(<RankingPage />)
+    expect(screen.getAllByText('오펠')).toHaveLength(2)
+    expect(screen.getByText('일반, 분양가 1.4억')).toBeInTheDocument()
+    expect(screen.getByText('우대, 프리미엄, 분양가 1.9억')).toBeInTheDocument()
+  })
+
   it('상승/하락 탭을 렌더링한다', () => {
     render(<RankingPage />)
     expect(screen.getByRole('button', { name: /상승/ })).toBeInTheDocument()

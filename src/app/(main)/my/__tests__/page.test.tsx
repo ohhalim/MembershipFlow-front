@@ -153,4 +153,13 @@ describe('MyPage', () => {
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'))
     expect(mockLogout).toHaveBeenCalled()
   })
+
+  it('로그아웃이 실패하면 화면에 남아 이유를 표시한다', async () => {
+    mockLogout.mockRejectedValue(new Error('500'))
+    render(<MyPage />)
+    fireEvent.click(screen.getByText('로그아웃'))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('로그아웃하지 못했습니다')
+    expect(mockReplace).not.toHaveBeenCalled()
+  })
 })

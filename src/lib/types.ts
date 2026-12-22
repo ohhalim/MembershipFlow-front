@@ -83,6 +83,7 @@ export interface RankingItem {
   courseId: number
   courseName: string
   region: string | null
+  membershipType?: string | null
   latestPrice: number
   changeRate: number
 }

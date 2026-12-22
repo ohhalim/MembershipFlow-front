@@ -35,3 +35,21 @@ describe('coursesApi.getList', () => {
     get.mockRestore()
   })
 })
+
+describe('coursesApi.getRankingPage', () => {
+  it('회원 구분을 함께 전달한다', async () => {
+    const item = {
+      rank: 1, courseId: 283, name: '해운대(9000)', region: null,
+      membershipType: 'REGULAR', currentPrice: 115_000_000, changeRate: 4.55,
+    }
+    const get = jest.spyOn(apiClient, 'get').mockResolvedValue({
+      content: [item, { ...item, rank: 2, membershipType: undefined }],
+      page: 0, size: 20, totalElements: 2, hasNext: false,
+    })
+
+    const page = await coursesApi.getRankingPage('rise', 7, 0)
+
+    expect(page.content.map(({ membershipType }) => membershipType)).toEqual(['REGULAR', null])
+    get.mockRestore()
+  })
+})

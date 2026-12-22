@@ -97,14 +97,6 @@ export function changeRateColor(rate: number): string {
   return 'text-gray-400'
 }
 
-/**
- * 목표가 대비 현재가 차이 비율 계산
- * @example priceGap(230000000, 250000000) → -8 (목표가까지 -8%)
- */
-export function priceGap(targetPrice: number, currentPrice: number): number {
-  return Math.round(((targetPrice - currentPrice) / currentPrice) * 100)
-}
-
 const CATEGORY_LABEL: Record<string, string> = {
   GOLF: '골프',
   CONDO: '콘도',

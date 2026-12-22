@@ -7,6 +7,7 @@ import { coursesApi } from '@/lib/api/courses'
 import { formatPriceCompact, formatChangeRate } from '@/lib/utils'
 import { cn } from '@/lib/cn'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
+import { CourseSummaryLine } from '@/components/course/CourseSummaryLine'
 import { RetryNotice } from '@/components/ui/RetryNotice'
 import type { RankingItem, SourceComparisonItem } from '@/lib/types'
 
@@ -44,7 +45,7 @@ function MoverList({ items, type }: { items: RankingItem[]; type: 'rise' | 'fall
           >
             <div className="min-w-0">
               <p className="text-xs font-semibold text-gray-800 truncate">{courseDisplayTitle(item.courseName)}</p>
-              <p className="text-[11px] text-gray-400 truncate">{item.region}</p>
+              <CourseSummaryLine name={item.courseName} region={item.region} membershipType={item.membershipType} />
             </div>
             <div className="text-right ml-2 flex-shrink-0">
               <p className="text-xs font-bold text-gray-800">{formatPriceCompact(item.latestPrice)}</p>
@@ -75,7 +76,7 @@ function ComparisonList({ items }: { items: SourceComparisonItem[] }) {
             >
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-gray-800 truncate">{courseDisplayTitle(item.name)}</p>
-                <p className="text-[11px] text-gray-400 truncate">{item.region}</p>
+                <CourseSummaryLine name={item.name} region={item.region} />
               </div>
               <div className="text-right ml-2 flex-shrink-0 max-w-[130px]">
                 <p className="text-[11px] font-bold text-blue-600 truncate">
