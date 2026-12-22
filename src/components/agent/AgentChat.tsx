@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { Bot, MessageCircle, Mic, Send, Square, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/lib/auth'
+import { useTodayParticipants } from '@/lib/hooks/useAttendance'
 import { useWatchlist } from '@/lib/hooks/useWatchlist'
 import { useSpeechRecognition } from '@/lib/hooks/useSpeechRecognition'
 import {
@@ -26,6 +28,25 @@ export const AGENT_EXAMPLES = [
   '레이크사이드 9억 아래면 알려줘',
   '내 관심 종목 보여줘',
 ]
+
+export const AUTO_OPENED_KEY = 'agent-chat-auto-opened'
+const HOME_PATH = '/home'
+
+function autoOpenedThisVisit(): boolean {
+  try {
+    return sessionStorage.getItem(AUTO_OPENED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function rememberAutoOpened() {
+  try {
+    sessionStorage.setItem(AUTO_OPENED_KEY, '1')
+  } catch {
+    return
+  }
+}
 
 interface ChatMessage {
   id: number
@@ -58,7 +79,11 @@ export function AgentChat() {
 }
 
 function AgentChatPanel() {
+  const pathname = usePathname()
+  const onHome = pathname === HOME_PATH
+  const { data: participants } = useTodayParticipants(onHome)
   const [open, setOpen] = useState(false)
+  const [autoOpen, setAutoOpen] = useState<'pending' | 'active' | 'done'>('pending')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [pending, setPending] = useState(false)
@@ -80,9 +105,26 @@ function AgentChatPanel() {
     if (list) list.scrollTop = list.scrollHeight
   }, [messages, pending, open])
 
+  if (autoOpen === 'pending' && onHome && participants && !participants.inPeriod) {
+    const show = !open && !autoOpenedThisVisit()
+    setAutoOpen(show ? 'active' : 'done')
+    if (show) setOpen(true)
+  }
+
   useEffect(() => {
-    if (open) inputRef.current?.focus()
-  }, [open])
+    if (!open) return
+    if (autoOpen === 'active') {
+      rememberAutoOpened()
+      dialogRef.current?.focus()
+    } else {
+      inputRef.current?.focus()
+    }
+  }, [open, autoOpen])
+
+  function close() {
+    setOpen(false)
+    setAutoOpen('done')
+  }
 
   function newId(): number {
     const id = nextId.current
@@ -168,7 +210,7 @@ function AgentChatPanel() {
     <div
       data-testid="agent-chat-backdrop"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) setOpen(false)
+        if (event.target === event.currentTarget) close()
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 lg:pl-56 lg:pr-76"
     >
@@ -179,7 +221,7 @@ function AgentChatPanel() {
         aria-modal="true"
         aria-label="가격 알림 도우미"
         onKeyDown={(event) => {
-          if (event.key === 'Escape') setOpen(false)
+          if (event.key === 'Escape') close()
         }}
         className="flex h-[min(44rem,100%)] w-full max-w-2xl flex-col rounded-2xl border border-gray-100 bg-white shadow-2xl outline-none"
       >
@@ -191,7 +233,7 @@ function AgentChatPanel() {
           <button
             type="button"
             aria-label="닫기"
-            onClick={() => setOpen(false)}
+            onClick={close}
             className="p-1 rounded-lg text-gray-500 hover:bg-gray-100"
           >
             <X size={18} />

@@ -18,8 +18,8 @@ export function useAttendanceStatus(enabled: boolean) {
   })
 }
 
-export function useTodayParticipants() {
-  return useSWR<ParticipantCount>(PARTICIPANT_COUNT_KEY, attendanceApi.getTodayParticipants, {
+export function useTodayParticipants(enabled = true) {
+  return useSWR<ParticipantCount>(enabled ? PARTICIPANT_COUNT_KEY : null, attendanceApi.getTodayParticipants, {
     refreshInterval: FIVE_MINUTES,
     revalidateOnFocus: false,
     shouldRetryOnError: false,

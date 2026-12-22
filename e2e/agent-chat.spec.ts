@@ -13,7 +13,7 @@ const proposalReply = {
   remaining: 29,
 }
 
-async function mockApi(page: Page) {
+async function mockApi(page: Page, options: { eventOver?: boolean } = {}) {
   const watchlistPosts: unknown[] = []
   const chatBodies: unknown[] = []
   await page.route('**/api/v1/**', async (route) => {
@@ -21,6 +21,10 @@ async function mockApi(page: Page) {
     const path = new URL(request.url()).pathname
     if (path === '/api/v1/auth/me') {
       await route.fulfill({ json: { id: 1, email: 'test@example.com', name: '테스터' } })
+      return
+    }
+    if (path === '/api/v1/attendances/participants/today' && options.eventOver) {
+      await route.fulfill({ json: { count: 0, inPeriod: false } })
       return
     }
     if (path === '/api/v1/watchlist' && request.method() === 'POST') {
@@ -105,5 +109,21 @@ test('예시 질문을 보낸 뒤에도 Esc로 닫힌다', async ({ page }) => {
   await expect(dialog.getByText('오늘 남은 횟수 29회')).toBeVisible()
 
   await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+})
+
+test('홈에 들어오면 채팅창이 열리고 닫은 뒤 새로 고치면 다시 열리지 않는다', async ({ page }) => {
+  await mockApi(page, { eventOver: true })
+  await page.goto('/home')
+
+  const dialog = page.getByRole('dialog', { name: '가격 알림 도우미' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('textbox', { name: '메시지' })).not.toBeFocused()
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: '가격 알림 도우미 열기' })).toBeVisible()
   await expect(dialog).toBeHidden()
 })
