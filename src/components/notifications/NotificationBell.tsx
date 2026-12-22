@@ -8,6 +8,7 @@ import { formatPrice } from '@/lib/utils'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
 import { useAlertContext } from './AlertContext'
 import type { Alert } from '@/lib/types'
+import { CourseSummaryLine } from '@/components/course/CourseSummaryLine'
 import { RetryNotice } from '@/components/ui/RetryNotice'
 import { SUBSCRIPTION_CHECK_FAILED, subscriptionCheckFailed } from '@/lib/subscriptionStatus'
 import { useAuth } from '@/lib/auth'
@@ -35,10 +36,13 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
 
   async function handleSelect(alert: Alert) {
     setOpen(false)
-    if (alert.readAt == null) {
-      await markRead(alert.id)
+    try {
+      if (alert.readAt == null) await markRead(alert.id)
+    } catch (error) {
+      console.error('알림 읽음 처리에 실패했습니다', error)
+    } finally {
+      router.push(`/courses/${alert.courseId}`)
     }
-    router.push(`/courses/${alert.courseId}`)
   }
 
   function handleOpen() {
@@ -123,6 +127,7 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
                           {courseDisplayTitle(alert.courseName)}
                         </span>
                       </span>
+                      <CourseSummaryLine name={alert.courseName} />
                       <span className="text-xs text-gray-500">
                         목표가 도달 · {formatPrice(alert.triggeredPrice)}
                       </span>

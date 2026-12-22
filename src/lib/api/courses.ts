@@ -112,6 +112,7 @@ export const coursesApi = {
         courseId: item.courseId,
         courseName: item.name,
         region: item.region,
+        membershipType: item.membershipType ?? null,
         latestPrice: item.currentPrice,
         changeRate: item.changeRate,
       })),

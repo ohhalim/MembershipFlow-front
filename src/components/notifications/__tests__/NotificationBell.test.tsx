@@ -163,4 +163,16 @@ describe('NotificationBell', () => {
     fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
     expect(retry).toHaveBeenCalled()
   })
+
+  it('읽음 처리가 실패해도 코스 상세 페이지로 이동한다', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    mockMarkRead.mockRejectedValue(new Error('500'))
+    render(<NotificationBell />)
+    fireEvent.click(screen.getByLabelText('알림'))
+    fireEvent.click(screen.getByText('서울 CC'))
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/courses/10'))
+    expect(log).toHaveBeenCalled()
+    log.mockRestore()
+  })
 })

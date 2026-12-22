@@ -97,6 +97,7 @@ export const rankingPageSchema = z.object({
     courseId: z.number(),
     name: z.string(),
     region: nullableText,
+    membershipType: nullableText.optional(),
     currentPrice: z.number(),
     changeRate: z.number(),
   })),

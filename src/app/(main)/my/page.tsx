@@ -13,7 +13,7 @@ import { couponLastDay } from '@/lib/api/coupon'
 import { billingCycleUnit, formatPrice } from '@/lib/utils'
 import { useAuth } from '@/lib/auth'
 import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 const COUPON_STATUS_LABEL: Record<string, { label: string; variant: 'green' | 'gray' }> = {
   AVAILABLE: { label: '사용 가능', variant: 'green' },
@@ -46,6 +46,7 @@ export default function MyPage() {
   } = useMySubscription(authStatus === 'authenticated')
   const { data: coupons } = useMyCoupons(authStatus === 'authenticated')
   const router = useRouter()
+  const [logoutError, setLogoutError] = useState(false)
   const cancelled = subscription?.status === 'CANCELLED'
   const expiredCancellation = cancelled && !subscription.serviceActive
   const subscriptionStatus = subscription
@@ -67,10 +68,12 @@ export default function MyPage() {
   if (!isAuthenticated) return null
 
   async function handleLogout() {
+    setLogoutError(false)
     try {
       await logout()
-    } finally {
       router.replace('/')
+    } catch {
+      setLogoutError(true)
     }
   }
 
@@ -180,6 +183,11 @@ export default function MyPage() {
               <span className="text-sm text-red-400">로그아웃</span>
             </button>
           </div>
+          {logoutError && (
+            <p role="alert" className="mt-2 px-1 text-sm text-red-600">
+              로그아웃하지 못했습니다. 잠시 뒤 다시 시도해 주세요.
+            </p>
+          )}
         </section>
       </div>
     </>
