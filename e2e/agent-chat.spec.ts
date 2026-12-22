@@ -76,3 +76,34 @@ test('모바일에서 채팅 버튼이 하단 탭을 가리지 않는다', async
   expect(tabBar).not.toBeNull()
   expect(button!.y + button!.height).toBeLessThanOrEqual(tabBar!.y)
 })
+
+test('채팅창이 목록 영역 가운데에 열리고 바깥을 누르면 닫힌다', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await mockApi(page)
+  await page.goto('/home')
+  await page.getByRole('button', { name: '가격 알림 도우미 열기' }).click()
+
+  const dialog = page.getByRole('dialog', { name: '가격 알림 도우미' })
+  const box = await dialog.boundingBox()
+  const main = await page.locator('main').boundingBox()
+  expect(box).not.toBeNull()
+  expect(main).not.toBeNull()
+  expect(Math.abs(box!.x + box!.width / 2 - (main!.x + main!.width / 2))).toBeLessThanOrEqual(2)
+  expect(Math.abs(box!.y + box!.height / 2 - 450)).toBeLessThanOrEqual(2)
+
+  await page.mouse.click(box!.x - 20, box!.y + 20)
+  await expect(dialog).toBeHidden()
+})
+
+test('예시 질문을 보낸 뒤에도 Esc로 닫힌다', async ({ page }) => {
+  await mockApi(page)
+  await page.goto('/home')
+  await page.getByRole('button', { name: '가격 알림 도우미 열기' }).click()
+
+  const dialog = page.getByRole('dialog', { name: '가격 알림 도우미' })
+  await dialog.getByRole('button', { name: '레이크사이드 9억 아래면 알려줘' }).click()
+  await expect(dialog.getByText('오늘 남은 횟수 29회')).toBeVisible()
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+})
