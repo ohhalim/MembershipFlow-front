@@ -113,7 +113,7 @@ test('홈에서 종목 목록과 대표 가격을 표시한다', async ({ page }
   await page.goto('/home')
 
   await expect(page.getByText('88', { exact: true })).toBeVisible()
-  await expect(page.getByText('4.4억', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('4억 3,800만', { exact: true }).first()).toBeVisible()
 })
 
 test('종목 상세에서 대표 가격과 거래소별 시세를 표시한다', async ({ page }) => {
@@ -122,8 +122,9 @@ test('종목 상세에서 대표 가격과 거래소별 시세를 표시한다',
 
   await expect(page.getByText('4억 3,800만원').first()).toBeVisible()
   await expect(page.getByText('동아골프')).toBeVisible()
-  await expect(page.getByText('동부회원권')).toBeVisible()
-  await expect(page.getByText('최저')).toBeVisible()
+  await expect(page.getByText('동부회원권', { exact: true })).toBeVisible()
+  await expect(page.getByText('현재 최저가 (동부회원권)')).toBeVisible()
+  await expect(page.getByText('최저', { exact: true })).toBeVisible()
 })
 
 test('로그인 페이지에서 Google 로그인 진입점을 표시한다', async ({ page }) => {

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { Heart, ChevronLeft, ExternalLink, MapPin } from 'lucide-react'
 import {
@@ -12,12 +13,14 @@ import { Badge } from '@/components/ui/Badge'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useCourseDetail, usePriceHistory } from '@/lib/hooks/useCourses'
 import { useWatchlist } from '@/lib/hooks/useWatchlist'
-import { formatPrice, formatPriceCompact, formatChangeRate, changeRateColor, formatCategory, formatStaleness, isStale } from '@/lib/utils'
+import { formatPrice, formatPriceCompact, formatChangeRate, changeRateColor, formatCategory, formatCollectedAt, formatStaleness, isStale } from '@/lib/utils'
 import { cn } from '@/lib/cn'
 import type { ChartPeriod, CourseInfo } from '@/lib/types'
 import { courseDisplayMeta, courseDisplayTitle } from '@/lib/courseDisplay'
 import { useAuth } from '@/lib/auth'
 import { calculatePriceChartDomain } from '@/lib/priceChart'
+import { lowPriceNotice } from '@/lib/lowPriceNotice'
+import { streetAddress } from '@/lib/courseInfo'
 
 const PERIODS: { label: string; value: ChartPeriod }[] = [
   { label: '1일', value: '1d' },
@@ -48,6 +51,12 @@ export function CourseDetailClient() {
   const isWatched = !!watchlistItem
   const history = priceChart?.points
   const priceChartDomain = calculatePriceChartDomain(history)
+  const sources = [...(course?.sources ?? [])].sort(
+    (a, b) => Number(b.isLowest) - Number(a.isLowest) || a.price - b.price,
+  )
+  const lowestSources = sources.filter((source) => source.isLowest)
+  const priceNotice = lowPriceNotice(sources.map((source) => source.price))
+  const collectedAt = course?.updatedAt ? formatCollectedAt(course.updatedAt) : null
 
   async function handleToggleWatchlist() {
     if (!isAuthenticated) {
@@ -105,13 +114,29 @@ export function CourseDetailClient() {
               {[course.region, formatCategory(course.category), ...courseDisplayMeta(course.name, null, course.membershipType)]
                 .filter(Boolean).join(' · ')}
             </p>
+            {course.latestPrice != null && lowestSources.length > 0 && (
+              <p className="text-sm font-semibold text-blue-600">
+                {priceLabel(sources.length, lowestSources.map((source) => source.sourceName))}
+              </p>
+            )}
             <p className="text-2xl font-extrabold text-gray-900">
               {course.latestPrice != null ? formatPrice(course.latestPrice) : '-'}
             </p>
             {course.changeRate != null && (
-              <p className={cn('text-sm font-medium mt-1', changeRateColor(course.changeRate))}>
-                {formatChangeRate(course.changeRate)}
+              <p className="mt-1 text-sm font-medium text-gray-500">
+                같은 거래소 기준 최근 7일{' '}
+                {course.changeRate === 0 ? '변동 없음' : (
+                  <span className={changeRateColor(course.changeRate)}>
+                    {formatChangeRate(course.changeRate)}
+                  </span>
+                )}
               </p>
+            )}
+            {course.latestPrice != null && collectedAt && (
+              <p className="mt-1 text-xs text-gray-500">{collectedAt}</p>
+            )}
+            {priceNotice && (
+              <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{priceNotice}</p>
             )}
           </div>
         ) : null}
@@ -136,7 +161,10 @@ export function CourseDetailClient() {
 
         {priceChart?.subscriptionRequired && (
           <p className="mb-3 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-700">
-            무료 조회는 최근 7일 시세를 표시합니다. 전체 기간은 구독 후 확인할 수 있습니다.
+            지금 보이는 구간은 최근 7일입니다. 더 긴 기간은 구독 회원에게 제공됩니다.{' '}
+            <Link href="/pricing" className="whitespace-nowrap font-semibold underline underline-offset-2">
+              구독 상품 보기
+            </Link>
           </p>
         )}
 
@@ -161,21 +189,21 @@ export function CourseDetailClient() {
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={history} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
+              <LineChart data={history} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 10, fill: '#9ca3af' }}
+                  tick={{ fontSize: 12, fill: '#6a7282' }}
                   tickFormatter={(v) => v.slice(5)}
                   interval="preserveStartEnd"
                 />
                 <YAxis
                   domain={priceChartDomain}
                   allowDataOverflow
-                  tickCount={5}
-                  tick={{ fontSize: 10, fill: '#9ca3af' }}
+                  tickCount={6}
+                  tick={{ fontSize: 12, fill: '#6a7282' }}
                   tickFormatter={(v) => formatPriceCompact(v)}
-                  width={52}
+                  width={56}
                 />
                 <Tooltip
                   formatter={(value) => [formatPrice(Number(value)), '시세']}
@@ -200,7 +228,7 @@ export function CourseDetailClient() {
           <section>
             <h2 className="text-sm font-semibold text-gray-700 mb-3">거래소별 시세</h2>
             <div className="space-y-2">
-              {course.sources.map((source) => {
+              {sources.map((source) => {
                 const rowClassName = cn(
                   'flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3',
                   source.sourceUrl && 'hover:bg-gray-100 transition-colors',
@@ -245,6 +273,9 @@ export function CourseDetailClient() {
                 )
               })}
             </div>
+            <p className="mt-3 text-xs text-gray-500">
+              거래소가 공개한 호가입니다. 실제 거래 가격은 거래소에 확인해 주세요.
+            </p>
           </section>
         )}
 
@@ -260,12 +291,18 @@ function formatWon(value: number): string {
   return `${value.toLocaleString()}원`
 }
 
+function priceLabel(sourceCount: number, lowestNames: string[]): string {
+  if (sourceCount === 1) return `확인 시세 (${lowestNames[0]})`
+  const others = lowestNames.length > 1 ? ` 외 ${lowestNames.length - 1}곳` : ''
+  return `현재 최저가 (${lowestNames[0]}${others})`
+}
+
 function CourseInfoSections({ info }: { info: CourseInfo }) {
+  const address = streetAddress(info.address)
   const hasFees = (info.greenFees?.length ?? 0) > 0 || !!info.caddieFee || !!info.cartFee
   const intros = [
     { title: '회원권 소개', text: info.membershipIntro },
     { title: '코스 소개', text: info.courseIntro },
-    { title: '시세 전망', text: info.priceOutlook },
   ].filter((item): item is { title: string; text: string } => !!item.text)
 
   return (
@@ -316,12 +353,12 @@ function CourseInfoSections({ info }: { info: CourseInfo }) {
       )}
 
       {/* 위치 */}
-      {info.address && (
+      {address && (
         <section className="mt-6">
           <h2 className="text-sm font-semibold text-gray-700 mb-3">위치</h2>
           <div className="flex items-start gap-2 bg-gray-50 rounded-xl px-4 py-3">
             <MapPin size={14} className="text-gray-400 mt-0.5 shrink-0" />
-            <span className="text-sm text-gray-700">{info.address}</span>
+            <span className="text-sm text-gray-700">{address}</span>
           </div>
         </section>
       )}
