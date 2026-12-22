@@ -6,6 +6,8 @@ import { Header } from '@/components/layout/Header'
 import { Badge } from '@/components/ui/Badge'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useMySubscription } from '@/lib/hooks/useSubscription'
+import { RetryNotice } from '@/components/ui/RetryNotice'
+import { SUBSCRIPTION_CHECK_FAILED, subscriptionCheckFailed } from '@/lib/subscriptionStatus'
 import { useMyCoupons } from '@/lib/hooks/useCoupons'
 import { couponLastDay } from '@/lib/api/coupon'
 import { billingCycleUnit, formatPrice } from '@/lib/utils'
@@ -36,7 +38,12 @@ export default function MyPage() {
   const authStatus = rawAuthStatus ?? (
     authLoading ? 'checking' : isAuthenticated ? 'authenticated' : 'anonymous'
   )
-  const { data: subscription, isLoading } = useMySubscription(authStatus === 'authenticated')
+  const {
+    data: subscription,
+    isLoading,
+    error: subscriptionError,
+    mutate: retrySubscription,
+  } = useMySubscription(authStatus === 'authenticated')
   const { data: coupons } = useMyCoupons(authStatus === 'authenticated')
   const router = useRouter()
   const cancelled = subscription?.status === 'CANCELLED'
@@ -82,6 +89,13 @@ export default function MyPage() {
                 <Skeleton className="w-48 h-4" />
                 <Skeleton className="w-24 h-4" />
               </div>
+            ) : subscriptionCheckFailed(subscription, subscriptionError) ? (
+              <RetryNotice
+                title={SUBSCRIPTION_CHECK_FAILED}
+                description="잠시 뒤 다시 시도해 주세요."
+                onRetry={() => retrySubscription()}
+                className="py-6"
+              />
             ) : subscription && !expiredCancellation ? (
               <div className="p-4">
                 <div className="flex items-center justify-between mb-1">

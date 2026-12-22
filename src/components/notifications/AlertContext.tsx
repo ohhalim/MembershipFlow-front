@@ -15,6 +15,8 @@ interface AlertContextValue {
   alerts: Alert[]
   unreadCount: number
   isLoading: boolean
+  error: unknown
+  retry: () => Promise<unknown>
   markRead: (id: number) => Promise<void>
 }
 
@@ -22,6 +24,8 @@ const AlertContext = createContext<AlertContextValue>({
   alerts: [],
   unreadCount: 0,
   isLoading: false,
+  error: undefined,
+  retry: async () => undefined,
   markRead: async () => {},
 })
 
@@ -32,7 +36,7 @@ export function useAlertContext(): AlertContextValue {
 export function AlertProvider({ children }: { children: ReactNode }) {
   const { mutate } = useSWRConfig()
   const { isAuthenticated } = useAuth()
-  const { data: alerts, isLoading } = useSWR<Alert[]>(
+  const { data: alerts, isLoading, error, mutate: retry } = useSWR<Alert[]>(
     isAuthenticated ? ALERTS_KEY : null,
     alertsApi.getList,
     {
@@ -81,7 +85,14 @@ export function AlertProvider({ children }: { children: ReactNode }) {
 
   return (
     <AlertContext.Provider
-      value={{ alerts: alerts ?? [], unreadCount, isLoading: isLoading ?? false, markRead }}
+      value={{
+        alerts: alerts ?? [],
+        unreadCount,
+        isLoading: isLoading ?? false,
+        error: alerts === undefined ? error : undefined,
+        retry: () => retry(),
+        markRead,
+      }}
     >
       {children}
       <AlertToastStack toasts={toasts} onDismiss={dismissToast} />

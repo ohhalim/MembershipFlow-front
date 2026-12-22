@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 
 const mockRetryPriceHistory = jest.fn()
 const mockUsePriceHistory = jest.fn()
@@ -11,11 +11,13 @@ const baseCourse = {
     { sourceName: '골프시세닷컴', price: 250000000, updatedAt: '2024-01-01', isLowest: false },
   ],
 }
-let mockCourse: typeof baseCourse = baseCourse
+let mockCourse: Omit<typeof baseCourse, 'latestPrice'> & { latestPrice: number | null } = baseCourse
+const mockUseCourseDetail = jest.fn()
+const mockRouter = { back: jest.fn(), replace: jest.fn(), push: jest.fn() }
 
 jest.mock('next/navigation', () => ({
   useParams: () => ({ id: '1' }),
-  useRouter: () => ({ back: jest.fn() }),
+  useRouter: () => mockRouter,
 }))
 jest.mock('recharts', () => ({
   LineChart: ({ children }: { children: React.ReactNode }) => <div data-testid="chart">{children}</div>,
@@ -27,13 +29,16 @@ jest.mock('recharts', () => ({
   ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }))
 jest.mock('@/lib/hooks/useCourses', () => ({
-  useCourseDetail: () => ({ data: mockCourse, isLoading: false }),
+  useCourseDetail: () => mockUseCourseDetail(),
+  isNotFound: (error: { status?: number }) => error.status === 404,
   usePriceHistory: () => mockUsePriceHistory(),
 }))
 
 describe('CourseDetailPage', () => {
   beforeEach(() => {
     mockCourse = baseCourse
+    jest.clearAllMocks()
+    mockUseCourseDetail.mockImplementation(() => ({ data: mockCourse, isLoading: false }))
     mockUsePriceHistory.mockReturnValue({
       data: {
         interval: 'DAY',
@@ -132,6 +137,51 @@ describe('CourseDetailPage', () => {
     expect(
       screen.getByText('다른 거래소보다 39% 낮은 시세입니다. 거래소에 먼저 확인해 보세요.'),
     ).toBeInTheDocument()
+  })
+
+  it('시세가 없으면 이유를 표시하고 빈 거래소 목록을 숨긴다', async () => {
+    mockCourse = { ...baseCourse, latestPrice: null, sources: [] }
+    const { default: Page } = await import('../page')
+    render(<Page />)
+
+    expect(screen.getByText('최근 확인된 시세가 없습니다')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: '거래소별 시세' })).not.toBeInTheDocument()
+  })
+
+  it('없는 회원권이면 검색으로 안내하고 차트와 관심 버튼을 숨긴다', async () => {
+    mockUseCourseDetail.mockReturnValue({ data: undefined, isLoading: false, error: { status: 404 } })
+    const { default: Page } = await import('../page')
+    render(<Page />)
+
+    expect(screen.getByText('회원권 정보를 찾을 수 없습니다')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '회원권 검색하기' })).toHaveAttribute('href', '/home')
+    expect(screen.queryByTestId('chart')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /관심 종목/ })).not.toBeInTheDocument()
+  })
+
+  it('회원권 요청이 실패하면 다시 시도할 수 있다', async () => {
+    const mutate = jest.fn()
+    mockUseCourseDetail.mockReturnValue({ data: undefined, isLoading: false, error: { status: 500 }, mutate })
+    const { default: Page } = await import('../page')
+    render(<Page />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('회원권 정보를 불러오지 못했습니다')
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(mutate).toHaveBeenCalled()
+  })
+
+  it('돌아갈 화면이 없으면 뒤로 가기가 홈으로 이동한다', async () => {
+    const length = jest.spyOn(window.history, 'length', 'get').mockReturnValue(1)
+    const { default: Page } = await import('../page')
+    render(<Page />)
+    fireEvent.click(screen.getByRole('button', { name: '뒤로 가기' }))
+    expect(mockRouter.replace).toHaveBeenCalledWith('/home')
+    expect(mockRouter.back).not.toHaveBeenCalled()
+
+    length.mockReturnValue(3)
+    fireEvent.click(screen.getByRole('button', { name: '뒤로 가기' }))
+    expect(mockRouter.back).toHaveBeenCalled()
+    length.mockRestore()
   })
 
   it('차트를 렌더링한다', async () => {

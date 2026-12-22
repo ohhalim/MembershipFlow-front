@@ -143,6 +143,29 @@ describe('WatchlistPage', () => {
     expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
   })
 
+  it('구독 확인이 실패하면 구독 안내 대신 재시도를 표시한다', () => {
+    const mutate = jest.fn()
+    mockUseSubscription.mockReturnValue({
+      data: undefined, isLoading: false, error: { status: 500 }, mutate,
+    })
+
+    render(<WatchlistPage />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('구독 상태를 확인하지 못했습니다')
+    expect(screen.queryByText('구독이 필요해요')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(mutate).toHaveBeenCalled()
+  })
+
+  it('목록 요청이 실패하면 오류와 재시도를 표시한다', () => {
+    mockUseWatchlist.mockReturnValue({
+      data: undefined, isLoading: false, error: new Error('500'), mutate: jest.fn(),
+      update: mockUpdate, remove: mockRemove,
+    })
+    render(<WatchlistPage />)
+    expect(screen.getByRole('alert')).toHaveTextContent('관심 종목을 불러오지 못했습니다')
+  })
+
   it('로그인했지만 구독하지 않은 사용자는 관심 목록에 들어갈 수 없다', () => {
     mockUseSubscription.mockReturnValue({ data: null, isLoading: false })
 
