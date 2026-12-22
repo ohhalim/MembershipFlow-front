@@ -172,13 +172,17 @@ export default function MyPage() {
         <section>
           <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">계정</h2>
           <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden divide-y divide-gray-50">
-            <div className="flex items-center gap-3 px-4 py-3.5">
-              <User size={16} className="text-gray-400" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-gray-900">{user?.name}</p>
+            <Link
+              href="/my/profile"
+              className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-gray-50"
+            >
+              <User size={16} className="shrink-0 text-gray-400" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-gray-900">{user?.name || '프로필'}</p>
                 {user?.email && <p className="truncate text-xs text-gray-500">{user.email}</p>}
               </div>
-            </div>
+              <ChevronRight size={16} className="shrink-0 text-gray-400" />
+            </Link>
             <button
               onClick={handleLogout}
               className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-red-50 transition-colors"
