@@ -168,6 +168,7 @@ export const mySubscriptionSchema = z.object({
   }),
   status: z.enum(['ACTIVE', 'CANCELLED', 'SUSPENDED', 'PAYMENT_FAILED']),
   serviceActive: z.boolean(),
+  cancelRequired: z.boolean().optional(),
   serviceEndsAt: nullableText,
   startedAt: z.string(),
   nextBillingAt: nullableText,
