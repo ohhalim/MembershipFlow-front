@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { TrendingUp, TrendingDown, ArrowLeftRight } from 'lucide-react'
 import useSWR from 'swr'
 import { coursesApi } from '@/lib/api/courses'
-import { formatPriceCompact, formatChangeRate } from '@/lib/utils'
+import { formatPriceExact, formatChangeRate } from '@/lib/utils'
 import { cn } from '@/lib/cn'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
 import { CourseSummaryLine } from '@/components/course/CourseSummaryLine'
@@ -48,7 +48,7 @@ function MoverList({ items, type }: { items: RankingItem[]; type: 'rise' | 'fall
               <CourseSummaryLine name={item.courseName} region={item.region} membershipType={item.membershipType} />
             </div>
             <div className="text-right ml-2 flex-shrink-0">
-              <p className="text-xs font-bold text-gray-800">{formatPriceCompact(item.latestPrice)}</p>
+              <p className="text-xs font-bold text-gray-800">{formatPriceExact(item.latestPrice)}</p>
               <p className={cn('text-xs font-semibold', isRise ? 'text-red-600' : 'text-blue-600')}>
                 {formatChangeRate(item.changeRate)}
               </p>
@@ -80,7 +80,7 @@ function ComparisonList({ items }: { items: SourceComparisonItem[] }) {
               </div>
               <div className="text-right ml-2 flex-shrink-0 max-w-[140px]">
                 <p className="text-xs font-bold text-blue-600">
-                  최저 {lowest?.sourceName} {formatPriceCompact(item.minPrice)}
+                  최저 {lowest?.sourceName} {formatPriceExact(item.minPrice)}
                 </p>
                 <p className="text-xs text-gray-500">
                   최고 {highest?.sourceName} · {item.diffRate.toFixed(1)}%{'\u00a0차이'}

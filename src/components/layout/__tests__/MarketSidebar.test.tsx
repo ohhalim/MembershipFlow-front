@@ -67,7 +67,7 @@ describe('MarketSidebar', () => {
     render(<MarketSidebar />)
 
     expect(await screen.findByText('88')).toBeInTheDocument()
-    expect(screen.getByText('최저 시세닷컴 3.9억')).toBeInTheDocument()
+    expect(screen.getByText('최저 시세닷컴 3억 9,000만')).toBeInTheDocument()
     expect(screen.getByText('최고 에이스회원권 · 15.4% 차이 +2')).toBeInTheDocument()
   })
 

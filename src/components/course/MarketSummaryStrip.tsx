@@ -22,9 +22,7 @@ export function MarketSummaryStrip() {
         <>
           <span className="hidden sm:inline font-semibold text-blue-600">{EXCHANGE_COUNT}개 거래소 비교</span>
           <span aria-hidden="true" className="hidden sm:inline text-gray-300">|</span>
-          <span>
-            오늘 시세 갱신 <b className="text-gray-800 font-semibold">{data.updatedToday}</b>개
-          </span>
+          <UpdatedToday count={data.updatedToday} />
           <span aria-hidden="true" className="text-gray-300">|</span>
           <span>
             2곳 이상 비교 <b className="text-gray-800 font-semibold">{data.comparedCourses}</b>개
@@ -34,9 +32,7 @@ export function MarketSummaryStrip() {
         <>
           <span className="font-semibold text-blue-600">{EXCHANGE_COUNT}개 거래소 비교 중</span>
           <span aria-hidden="true" className="text-gray-300">|</span>
-          <span>
-            오늘 시세 갱신 <b className="text-gray-800 font-semibold">{data.updatedToday}</b>개
-          </span>
+          <UpdatedToday count={data.updatedToday} />
           <span aria-hidden="true" className="text-gray-300">|</span>
           <span>
             상승 <b className="text-red-600 font-semibold">{data.risers}</b>
@@ -47,5 +43,14 @@ export function MarketSummaryStrip() {
         </>
       )}
     </div>
+  )
+}
+
+function UpdatedToday({ count }: { count: number }) {
+  if (count === 0) return <span>매일 오전 7시 갱신</span>
+  return (
+    <span>
+      오늘 시세 갱신 <b className="text-gray-800 font-semibold">{count}</b>개
+    </span>
   )
 }

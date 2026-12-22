@@ -43,6 +43,14 @@ describe('MarketSummaryStrip', () => {
     expect(screen.queryByText(/하락/)).not.toBeInTheDocument()
   })
 
+  it('오늘 갱신한 종목이 아직 없으면 0개 대신 갱신 시각을 안내한다', async () => {
+    setSummary({ updatedToday: 0, risers: 0, fallers: 0, comparedCourses: 62, maxSpreadRate: 900.0 })
+    renderStrip()
+
+    expect(await screen.findByText('매일 오전 7시 갱신')).toBeInTheDocument()
+    expect(screen.queryByText(/오늘 시세 갱신/)).not.toBeInTheDocument()
+  })
+
   it('스프레드 필드가 없으면 기존 업데이트/상승/하락 폴백을 표시한다', async () => {
     setSummary({ updatedToday: 132, risers: 3, fallers: 5 })
     renderStrip()

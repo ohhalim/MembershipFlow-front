@@ -20,9 +20,9 @@ describe('CourseDetailPage generateMetadata', () => {
 
     const metadata = await generateMetadata({ params: Promise.resolve({ id: '2' }) })
 
-    expect(metadata.title).toBe('가야 회원권 시세 — 1.5억')
+    expect(metadata.title).toBe('가야 회원권 시세 — 1억 4,700만')
     expect(metadata.description).toContain('가야')
-    expect(metadata.description).toContain('1.5억')
+    expect(metadata.description).toContain('1억 4,700만')
     expect(metadata.alternates).toEqual({ canonical: '/courses/2' })
   })
 
