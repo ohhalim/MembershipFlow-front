@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { serverFetch } from '@/lib/api/server'
-import { formatPriceCompact, formatCategory } from '@/lib/utils'
+import { formatPriceExact, formatCategory } from '@/lib/utils'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
 import { addressRegion } from '@/lib/courseInfo'
 import { courseDetailSchema } from '@/lib/api/schemas'
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   try {
     const course = await serverFetch(`/api/v1/courses/${id}`, 3600, courseDetailSchema)
-    const priceText = course.latestPrice != null ? formatPriceCompact(course.latestPrice) : '시세 문의'
+    const priceText = course.latestPrice != null ? formatPriceExact(course.latestPrice) : '시세 문의'
     const displayName = courseDisplayTitle(course.name)
     const title = `${displayName} 회원권 시세 — ${priceText}`
     const category = formatCategory(course.category)

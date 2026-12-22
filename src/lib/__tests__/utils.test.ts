@@ -17,6 +17,13 @@ describe('daysSince / isStale / formatStaleness', () => {
   it('오늘 갱신이면 "오늘 갱신"을 반환한다', () => {
     expect(formatStaleness(daysAgoIso(0))).toBe('오늘 갱신')
   })
+  it('자정이 지나면 24시간이 안 됐어도 어제 수집으로 센다', () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-23T04:00:00+09:00'))
+    expect(formatStaleness('2026-12-22T07:00:06.123')).toBe('1일 전 갱신')
+    jest.setSystemTime(new Date('2026-12-23T07:30:00+09:00'))
+    expect(formatStaleness('2026-12-23T07:00:06')).toBe('오늘 갱신')
+    jest.useRealTimers()
+  })
   it('stale 아니면 "N일 전 갱신"을 반환한다', () => {
     expect(formatStaleness(daysAgoIso(5))).toBe('5일 전 갱신')
   })

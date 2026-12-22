@@ -1,14 +1,20 @@
 import type { BillingCycle } from '@/lib/types'
 
 const STALE_THRESHOLD_DAYS = 14
+const DAY_MS = 24 * 60 * 60 * 1000
+const KOREA_OFFSET_MS = 9 * 60 * 60 * 1000
 
 /**
  * 마지막 갱신 시각으로부터 경과 일수. 갱신일이 오래될수록 "협상 여지가 있을 수 있다"는
  * 신호가 되므로(거래소 시세표가 실제로는 자주 안 바뀜) 상세 페이지에서 노출한다.
  */
 export function daysSince(isoDateTime: string): number {
-  const diffMs = Date.now() - new Date(isoDateTime).getTime()
-  return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)))
+  const zoned = /(Z|[+-]\d{2}:\d{2})$/.test(isoDateTime) ? isoDateTime : `${isoDateTime}+09:00`
+  return Math.max(0, koreanDay(Date.now()) - koreanDay(Date.parse(zoned)))
+}
+
+function koreanDay(epochMs: number): number {
+  return Math.floor((epochMs + KOREA_OFFSET_MS) / DAY_MS)
 }
 
 /** STALE_THRESHOLD_DAYS(14일) 이상 갱신 안 됐으면 true */
