@@ -26,15 +26,49 @@ describe('CourseCard', () => {
   it('메타 라벨과 값의 크기·간격을 구분한다', () => {
     render(<CourseCard course={mockCourse} />)
 
-    expect(screen.getByText('지역')).toHaveClass('text-[10px]')
+    expect(screen.getByText('지역')).toHaveClass('text-xs')
     expect(screen.getByText('경기')).toHaveClass('text-xs')
     expect(screen.getByText('지역').parentElement).toHaveClass('gap-2.5')
     expect(screen.getByText('구분').parentElement).toHaveClass('gap-2.5')
   })
 
-  it('가격을 간략 형식으로 렌더링한다', () => {
+  it('가격을 반올림하지 않고 렌더링한다', () => {
     render(<CourseCard course={mockCourse} />)
-    expect(screen.getByText('2.5억')).toBeInTheDocument()
+    expect(screen.getByText('2억 5,000만')).toBeInTheDocument()
+  })
+
+  it('소수점 한 자리에서 같아지는 두 가격을 구분해 표시한다', () => {
+    render(
+      <CourseCard
+        course={{
+          ...mockCourse,
+          sourcePrices: [
+            { source: '동아골프', price: 1_045_000_000 },
+            { source: '회원권SEARCH', price: 1_050_000_000 },
+          ],
+        }}
+      />,
+    )
+    expect(screen.getByText('10억 4,500만')).toBeInTheDocument()
+    expect(screen.getByText('10억 5,000만')).toBeInTheDocument()
+    expect(screen.queryByText(/낮은 시세입니다/)).not.toBeInTheDocument()
+  })
+
+  it('최저가가 다른 거래소보다 크게 낮으면 확인을 안내한다', () => {
+    render(
+      <CourseCard
+        course={{
+          ...mockCourse,
+          sourcePrices: [
+            { source: '동아골프', price: 97_000_000 },
+            { source: '동부회원권', price: 160_000_000 },
+          ],
+        }}
+      />,
+    )
+    expect(
+      screen.getByText('다른 거래소보다 39% 낮은 시세입니다. 거래소에 먼저 확인해 보세요.'),
+    ).toBeInTheDocument()
   })
 
   it('최저가와 기준이 다른 등락률은 목록에 표시하지 않는다', () => {
@@ -42,9 +76,11 @@ describe('CourseCard', () => {
     expect(screen.queryByText('▲ 2.5%')).not.toBeInTheDocument()
   })
 
-  it('가격 정보가 없으면 - 를 표시한다', () => {
+  it('가격 정보가 없으면 시세 없음과 이유를 표시한다', () => {
     render(<CourseCard course={{ ...mockCourse, latestPrice: null, changeRate: null }} />)
-    expect(screen.getByText('-')).toBeInTheDocument()
+    expect(screen.getByText('시세 없음')).toBeInTheDocument()
+    expect(screen.getByText('최근 확인된 시세가 없습니다')).toBeInTheDocument()
+    expect(screen.queryByText(/준비 중/)).not.toBeInTheDocument()
   })
 
   it('종목 상세 페이지로 이동하는 링크를 가진다', () => {

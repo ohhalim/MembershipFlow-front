@@ -113,7 +113,42 @@ test('홈에서 종목 목록과 대표 가격을 표시한다', async ({ page }
   await page.goto('/home')
 
   await expect(page.getByText('88', { exact: true })).toBeVisible()
-  await expect(page.getByText('4.4억', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('4억 3,800만', { exact: true }).first()).toBeVisible()
+})
+
+test('상세에서 뒤로 가면 홈의 검색어와 구분과 정렬이 유지된다', async ({ page }) => {
+  await mockApi(page)
+  await page.goto('/home')
+
+  await page.getByPlaceholder('골프장 이름 검색').fill('88cc')
+  await page.getByRole('button', { name: '일반', exact: true }).click()
+  await page.getByRole('combobox', { name: '정렬' }).selectOption('price_asc')
+  await expect(page).toHaveURL(/q=88cc/)
+
+  await page.getByText('4억 3,800만', { exact: true }).first().click()
+  await expect(page).toHaveURL(/\/courses\/1$/)
+  await page.getByRole('button', { name: '뒤로 가기' }).click()
+
+  await expect(page).toHaveURL(/\/home\?/)
+  await expect(page.getByPlaceholder('골프장 이름 검색')).toHaveValue('88cc')
+  await expect(page.getByRole('button', { name: '일반', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('combobox', { name: '정렬' })).toHaveValue('price_asc')
+})
+
+test('목록 요청이 실패하면 오류를 알리고 다시 시도로 복구한다', async ({ page }) => {
+  await mockApi(page)
+  let failing = true
+  await page.route('**/api/v1/courses?**', async (route) => {
+    if (failing) await route.fulfill({ status: 429, json: { code: 'RATE_LIMITED', message: '요청 제한' } })
+    else await route.fallback()
+  })
+  await page.goto('/home')
+
+  await expect(page.getByText('시세를 불러오지 못했습니다').first()).toBeVisible()
+  failing = false
+  await page.getByRole('main').getByRole('button', { name: '다시 시도' }).click()
+
+  await expect(page.getByText('4억 3,800만', { exact: true }).first()).toBeVisible()
 })
 
 test('종목 상세에서 대표 가격과 거래소별 시세를 표시한다', async ({ page }) => {
@@ -122,8 +157,9 @@ test('종목 상세에서 대표 가격과 거래소별 시세를 표시한다',
 
   await expect(page.getByText('4억 3,800만원').first()).toBeVisible()
   await expect(page.getByText('동아골프')).toBeVisible()
-  await expect(page.getByText('동부회원권')).toBeVisible()
-  await expect(page.getByText('최저')).toBeVisible()
+  await expect(page.getByText('동부회원권', { exact: true })).toBeVisible()
+  await expect(page.getByText('현재 최저가 (동부회원권)')).toBeVisible()
+  await expect(page.getByText('최저', { exact: true })).toBeVisible()
 })
 
 test('로그인 페이지에서 Google 로그인 진입점을 표시한다', async ({ page }) => {

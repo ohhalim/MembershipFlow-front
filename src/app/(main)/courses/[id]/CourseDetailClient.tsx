@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { Heart, ChevronLeft, ExternalLink, MapPin } from 'lucide-react'
 import {
@@ -10,14 +11,21 @@ import {
 import { Header } from '@/components/layout/Header'
 import { Badge } from '@/components/ui/Badge'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { useCourseDetail, usePriceHistory } from '@/lib/hooks/useCourses'
+import { RetryNotice } from '@/components/ui/RetryNotice'
+import { ChoiceButton } from '@/components/ui/ChoiceButton'
+import { isNotFound, useCourseDetail, usePriceHistory } from '@/lib/hooks/useCourses'
 import { useWatchlist } from '@/lib/hooks/useWatchlist'
-import { formatPrice, formatPriceCompact, formatChangeRate, changeRateColor, formatCategory, formatStaleness, isStale } from '@/lib/utils'
+import { formatPrice, formatPriceCompact, formatChangeRate, changeRateColor, formatCategory, formatCollectedAt, formatStaleness, isStale } from '@/lib/utils'
 import { cn } from '@/lib/cn'
 import type { ChartPeriod, CourseInfo } from '@/lib/types'
 import { courseDisplayMeta, courseDisplayTitle } from '@/lib/courseDisplay'
 import { useAuth } from '@/lib/auth'
+import { ApiError } from '@/lib/api/client'
+import { proposalErrorMessage } from '@/lib/api/agent'
+import { rememberPostLoginPath } from '@/lib/postLoginRedirect'
 import { calculatePriceChartDomain } from '@/lib/priceChart'
+import { lowPriceNotice } from '@/lib/lowPriceNotice'
+import { streetAddress } from '@/lib/courseInfo'
 
 const PERIODS: { label: string; value: ChartPeriod }[] = [
   { label: '1일', value: '1d' },
@@ -27,15 +35,22 @@ const PERIODS: { label: string; value: ChartPeriod }[] = [
   { label: '1년', value: '1y' },
 ]
 
+interface WatchNotice {
+  message: string
+  failed?: boolean
+  limitReached?: boolean
+}
+
 export function CourseDetailClient() {
   const params = useParams()
   const router = useRouter()
   const id = Number(params.id)
   const [period, setPeriod] = useState<ChartPeriod>('1m')
   const [heartLoading, setHeartLoading] = useState(false)
+  const [watchNotice, setWatchNotice] = useState<WatchNotice | null>(null)
   const { isAuthenticated, isLoading: authLoading } = useAuth()
 
-  const { data: course, isLoading: courseLoading } = useCourseDetail(id)
+  const { data: course, isLoading: courseLoading, error: courseError, mutate: retryCourse } = useCourseDetail(id)
   const {
     data: priceChart,
     isLoading: historyLoading,
@@ -48,48 +63,114 @@ export function CourseDetailClient() {
   const isWatched = !!watchlistItem
   const history = priceChart?.points
   const priceChartDomain = calculatePriceChartDomain(history)
+  const sources = [...(course?.sources ?? [])].sort(
+    (a, b) => Number(b.isLowest) - Number(a.isLowest) || a.price - b.price,
+  )
+  const lowestSources = sources.filter((source) => source.isLowest)
+  const priceNotice = lowPriceNotice(sources.map((source) => source.price))
+  const collectedAt = course?.updatedAt ? formatCollectedAt(course.updatedAt) : null
 
   async function handleToggleWatchlist() {
     if (!isAuthenticated) {
+      rememberPostLoginPath(`/courses/${id}`)
       router.push('/login')
       return
     }
     if (heartLoading) return
     setHeartLoading(true)
+    setWatchNotice(null)
     try {
       if (isWatched) {
         await removeWatch(watchlistItem.id)
+        setWatchNotice({ message: '관심 종목에서 삭제했습니다.' })
       } else {
         await addWatch({ courseId: id, targetPrice: null, alertYn: false })
+        setWatchNotice({ message: '관심 종목에 추가했습니다.' })
       }
+    } catch (error) {
+      setWatchNotice(watchFailureNotice(error, isWatched))
     } finally {
       setHeartLoading(false)
     }
+  }
+
+  function handleBack() {
+    if (window.history.length > 1) router.back()
+    else router.replace('/home')
+  }
+
+  const backButton = (
+    <button onClick={handleBack} aria-label="뒤로 가기" className="-my-2 -ml-3 inline-flex h-11 w-11 items-center justify-center">
+      <ChevronLeft size={22} className="text-gray-700" />
+    </button>
+  )
+
+  if (!courseLoading && !course && courseError) {
+    return (
+      <>
+        <Header title="회원권 정보" left={backButton} />
+        {isNotFound(courseError) ? (
+          <div role="alert" className="flex flex-col items-center px-4 py-24 text-center">
+            <p className="text-sm font-semibold text-gray-700">회원권 정보를 찾을 수 없습니다</p>
+            <Link
+              href="/home"
+              className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              회원권 검색하기
+            </Link>
+          </div>
+        ) : (
+          <RetryNotice
+            title="회원권 정보를 불러오지 못했습니다"
+            description="잠시 뒤 다시 시도해 주세요."
+            onRetry={retryCourse}
+            className="py-24"
+          />
+        )}
+      </>
+    )
   }
 
   return (
     <>
       <Header
         title={courseLoading ? '' : courseDisplayTitle(course?.name ?? '')}
-        left={
-          <button onClick={() => router.back()} className="p-1 -ml-1">
-            <ChevronLeft size={22} className="text-gray-700" />
-          </button>
-        }
+        left={backButton}
         right={
           <button
             onClick={handleToggleWatchlist}
             disabled={heartLoading || authLoading}
             aria-label={isWatched ? '관심 종목에서 삭제' : '관심 종목에 추가'}
-            className="p-1"
+            className="-my-2 -mr-3 inline-flex h-11 w-11 items-center justify-center"
           >
             <Heart
               size={20}
-              className={cn(isWatched ? 'fill-red-400 text-red-400' : 'text-gray-400')}
+              className={cn(isWatched ? 'fill-red-500 text-red-500' : 'text-gray-500')}
             />
           </button>
         }
       />
+
+      <div role="status" className="px-4">
+        {watchNotice && (
+          <p
+            className={cn(
+              'rounded-lg px-3 py-2 text-sm',
+              watchNotice.failed ? 'bg-amber-50 text-amber-800' : 'bg-blue-50 text-blue-700',
+            )}
+          >
+            {watchNotice.message}
+            {watchNotice.limitReached && (
+              <>
+                {' '}
+                <Link href="/pricing" className="whitespace-nowrap font-semibold underline underline-offset-2">
+                  구독 상품 보기
+                </Link>
+              </>
+            )}
+          </p>
+        )}
+      </div>
 
       <div className="px-4 pt-4 pb-6">
         {/* 가격 헤더 */}
@@ -101,42 +182,62 @@ export function CourseDetailClient() {
           </div>
         ) : course ? (
           <div className="mb-6">
-            <p className="text-xs text-gray-400 mb-1">
+            <p className="text-xs text-gray-500 mb-1">
               {[course.region, formatCategory(course.category), ...courseDisplayMeta(course.name, null, course.membershipType)]
                 .filter(Boolean).join(' · ')}
             </p>
-            <p className="text-2xl font-extrabold text-gray-900">
-              {course.latestPrice != null ? formatPrice(course.latestPrice) : '-'}
-            </p>
-            {course.changeRate != null && (
-              <p className={cn('text-sm font-medium mt-1', changeRateColor(course.changeRate))}>
-                {formatChangeRate(course.changeRate)}
+            {course.latestPrice != null && lowestSources.length > 0 && (
+              <p className="text-sm font-semibold text-blue-600">
+                {priceLabel(sources.length, lowestSources.map((source) => source.sourceName))}
               </p>
+            )}
+            {course.latestPrice != null ? (
+              <p className="text-2xl font-extrabold text-gray-900">{formatPrice(course.latestPrice)}</p>
+            ) : (
+              <p className="text-base font-semibold text-gray-600">최근 확인된 시세가 없습니다</p>
+            )}
+            {course.changeRate != null && (
+              <p className="mt-1 text-sm font-medium text-gray-500">
+                같은 거래소 기준 최근 7일{' '}
+                {course.changeRate === 0 ? '변동 없음' : (
+                  <span className={changeRateColor(course.changeRate)}>
+                    {formatChangeRate(course.changeRate)}
+                  </span>
+                )}
+              </p>
+            )}
+            {course.latestPrice != null && collectedAt && (
+              <p className="mt-1 text-xs text-gray-500">{collectedAt}</p>
+            )}
+            {priceNotice && (
+              <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{priceNotice}</p>
             )}
           </div>
         ) : null}
 
         {/* 기간 선택 */}
-        <div className="flex gap-1 mb-3">
+        <div className="flex gap-1 mb-2">
           {PERIODS.map(({ label, value }) => (
-            <button
+            <ChoiceButton
               key={value}
-              onClick={() => setPeriod(value)}
-              className={cn(
-                'px-3 py-1 rounded-lg text-xs font-medium transition-colors',
-                period === value
-                  ? 'bg-blue-500 text-white'
-                  : 'text-gray-400 hover:text-gray-600',
+              selected={period === value}
+              onSelect={() => setPeriod(value)}
+              pillClassName={cn(
+                'rounded-lg',
+                period === value ? 'bg-blue-500 text-white' : 'text-gray-600 group-hover:text-gray-900',
               )}
             >
               {label}
-            </button>
+            </ChoiceButton>
           ))}
         </div>
 
         {priceChart?.subscriptionRequired && (
           <p className="mb-3 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-700">
-            무료 조회는 최근 7일 시세를 표시합니다. 전체 기간은 구독 후 확인할 수 있습니다.
+            지금 보이는 구간은 최근 7일입니다. 더 긴 기간은 구독 회원에게 제공됩니다.{' '}
+            <Link href="/pricing" className="whitespace-nowrap font-semibold underline underline-offset-2">
+              구독 상품 보기
+            </Link>
           </p>
         )}
 
@@ -150,32 +251,32 @@ export function CourseDetailClient() {
               <button
                 type="button"
                 onClick={() => retryPriceHistory()}
-                className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700"
+                className="min-h-11 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700"
               >
                 다시 시도
               </button>
             </div>
           ) : !history?.length ? (
-            <div className="flex h-full items-center justify-center text-sm text-gray-400">
+            <div className="flex h-full items-center justify-center text-sm text-gray-500">
               선택한 기간의 시세 데이터가 없습니다.
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={history} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
+              <LineChart data={history} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 10, fill: '#9ca3af' }}
+                  tick={{ fontSize: 12, fill: '#6a7282' }}
                   tickFormatter={(v) => v.slice(5)}
                   interval="preserveStartEnd"
                 />
                 <YAxis
                   domain={priceChartDomain}
                   allowDataOverflow
-                  tickCount={5}
-                  tick={{ fontSize: 10, fill: '#9ca3af' }}
+                  tickCount={6}
+                  tick={{ fontSize: 12, fill: '#6a7282' }}
                   tickFormatter={(v) => formatPriceCompact(v)}
-                  width={52}
+                  width={56}
                 />
                 <Tooltip
                   formatter={(value) => [formatPrice(Number(value)), '시세']}
@@ -196,11 +297,11 @@ export function CourseDetailClient() {
         </div>
 
         {/* 거래소별 시세 */}
-        {!courseLoading && course?.sources && (
+        {!courseLoading && sources.length > 0 && (
           <section>
             <h2 className="text-sm font-semibold text-gray-700 mb-3">거래소별 시세</h2>
             <div className="space-y-2">
-              {course.sources.map((source) => {
+              {sources.map((source) => {
                 const rowClassName = cn(
                   'flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3',
                   source.sourceUrl && 'hover:bg-gray-100 transition-colors',
@@ -214,10 +315,10 @@ export function CourseDetailClient() {
                         <div className="flex items-center gap-1.5">
                           <span className="text-sm text-gray-700 truncate">{source.sourceName}</span>
                           {source.isLowest && (
-                            <Badge variant="blue" className="text-[10px] py-0">최저</Badge>
+                            <Badge variant="blue">최저</Badge>
                           )}
                         </div>
-                        <p className={cn('text-[11px]', stale ? 'text-amber-600' : 'text-gray-400')}>
+                        <p className={cn('text-xs', stale ? 'text-amber-700' : 'text-gray-500')}>
                           {stale && '⚠ '}{formatStaleness(source.updatedAt)}
                         </p>
                       </div>
@@ -245,6 +346,9 @@ export function CourseDetailClient() {
                 )
               })}
             </div>
+            <p className="mt-3 text-xs text-gray-500">
+              거래소가 공개한 호가입니다. 실제 거래 가격은 거래소에 확인해 주세요.
+            </p>
           </section>
         )}
 
@@ -260,12 +364,33 @@ function formatWon(value: number): string {
   return `${value.toLocaleString()}원`
 }
 
+function watchFailureNotice(error: unknown, removing: boolean): WatchNotice {
+  const code = error instanceof ApiError ? error.code : null
+  if (code === 'WATCHLIST_LIMIT_EXCEEDED' || code === 'WATCHLIST_ALREADY_EXISTS') {
+    return {
+      message: proposalErrorMessage(error),
+      failed: true,
+      limitReached: code === 'WATCHLIST_LIMIT_EXCEEDED',
+    }
+  }
+  return {
+    message: `관심 종목${removing ? '에서 삭제' : '에 추가'}하지 못했습니다. 잠시 뒤 다시 시도해 주세요.`,
+    failed: true,
+  }
+}
+
+function priceLabel(sourceCount: number, lowestNames: string[]): string {
+  if (sourceCount === 1) return `확인 시세 (${lowestNames[0]})`
+  const others = lowestNames.length > 1 ? ` 외 ${lowestNames.length - 1}곳` : ''
+  return `현재 최저가 (${lowestNames[0]}${others})`
+}
+
 function CourseInfoSections({ info }: { info: CourseInfo }) {
+  const address = streetAddress(info.address)
   const hasFees = (info.greenFees?.length ?? 0) > 0 || !!info.caddieFee || !!info.cartFee
   const intros = [
     { title: '회원권 소개', text: info.membershipIntro },
     { title: '코스 소개', text: info.courseIntro },
-    { title: '시세 전망', text: info.priceOutlook },
   ].filter((item): item is { title: string; text: string } => !!item.text)
 
   return (
@@ -278,7 +403,7 @@ function CourseInfoSections({ info }: { info: CourseInfo }) {
             {(info.greenFees?.length ?? 0) > 0 && (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-xs text-gray-400">
+                  <tr className="text-xs text-gray-500">
                     <th className="text-left font-medium pb-2">구분</th>
                     <th className="text-right font-medium pb-2">주중</th>
                     <th className="text-right font-medium pb-2">주말</th>
@@ -316,12 +441,12 @@ function CourseInfoSections({ info }: { info: CourseInfo }) {
       )}
 
       {/* 위치 */}
-      {info.address && (
+      {address && (
         <section className="mt-6">
           <h2 className="text-sm font-semibold text-gray-700 mb-3">위치</h2>
           <div className="flex items-start gap-2 bg-gray-50 rounded-xl px-4 py-3">
             <MapPin size={14} className="text-gray-400 mt-0.5 shrink-0" />
-            <span className="text-sm text-gray-700">{info.address}</span>
+            <span className="text-sm text-gray-700">{address}</span>
           </div>
         </section>
       )}
@@ -363,8 +488,10 @@ function ExpandableText({ text }: { text: string }) {
       </p>
       {collapsible && (
         <button
+          type="button"
+          aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
-          className="mt-1.5 text-xs font-medium text-gray-400 hover:text-gray-600"
+          className="-mb-2 inline-flex min-h-11 items-center text-sm font-medium text-gray-600 hover:text-gray-900"
         >
           {expanded ? '접기' : '더보기'}
         </button>

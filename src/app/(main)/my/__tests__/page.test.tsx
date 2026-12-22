@@ -58,11 +58,26 @@ describe('MyPage', () => {
     render(<MyPage />)
     expect(screen.getByText('MY')).toBeInTheDocument()
     expect(screen.getByText('로그아웃')).toBeInTheDocument()
+    expect(screen.getByText('테스터')).toBeInTheDocument()
+    expect(screen.getByText('test@test.com')).toBeInTheDocument()
   })
 
   it('구독 없을 때 플랜 없음 메시지를 표시한다', () => {
     render(<MyPage />)
     expect(screen.getByText('구독 플랜 없음')).toBeInTheDocument()
+  })
+
+  it('구독 확인이 실패하면 플랜 없음 대신 재시도를 표시한다', () => {
+    const mutate = jest.fn()
+    mockUseMySubscription.mockReturnValue({
+      data: undefined, isLoading: false, error: { status: 500 }, mutate,
+    })
+    render(<MyPage />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('구독 상태를 확인하지 못했습니다')
+    expect(screen.queryByText('구독 플랜 없음')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(mutate).toHaveBeenCalled()
   })
 
   it('구독 중일 때 플랜 정보를 표시한다', () => {
@@ -139,5 +154,14 @@ describe('MyPage', () => {
     fireEvent.click(screen.getByText('로그아웃'))
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'))
     expect(mockLogout).toHaveBeenCalled()
+  })
+
+  it('로그아웃이 실패하면 화면에 남아 이유를 표시한다', async () => {
+    mockLogout.mockRejectedValue(new Error('500'))
+    render(<MyPage />)
+    fireEvent.click(screen.getByText('로그아웃'))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('로그아웃하지 못했습니다')
+    expect(mockReplace).not.toHaveBeenCalled()
   })
 })

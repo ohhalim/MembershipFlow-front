@@ -27,7 +27,7 @@ export default function AuthCallbackPage() {
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 max-w-md mx-auto">
       <Skeleton className="w-16 h-16 rounded-full" />
       <Skeleton className="w-32 h-4" />
-      <p className="text-sm text-gray-400">로그인 처리 중...</p>
+      <p className="text-sm text-gray-500">로그인 처리 중...</p>
       <Suspense>
         <CallbackHandler />
       </Suspense>

@@ -83,6 +83,7 @@ export interface RankingItem {
   courseId: number
   courseName: string
   region: string | null
+  membershipType?: string | null
   latestPrice: number
   changeRate: number
 }
@@ -159,6 +160,7 @@ export interface MySubscription {
   plan: { id: number; code: string; name: string; price: number; billingCycle: BillingCycle }
   status: 'ACTIVE' | 'CANCELLED' | 'SUSPENDED' | 'PAYMENT_FAILED'
   serviceActive: boolean
+  cancelRequired?: boolean
   serviceEndsAt: string | null
   startedAt: string
   nextBillingAt: string | null

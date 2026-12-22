@@ -2,51 +2,32 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { Search, BarChart2, Bell, TrendingUp, ArrowRight } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { Header } from '@/components/layout/Header'
 import { CourseCard } from '@/components/course/CourseCard'
 import { MarketSummaryStrip } from '@/components/course/MarketSummaryStrip'
 import { AttendancePopup } from '@/components/attendance/AttendancePopup'
+import { RetryNotice } from '@/components/ui/RetryNotice'
+import { ChoiceButton } from '@/components/ui/ChoiceButton'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/cn'
 import { useCourseList } from '@/lib/hooks/useCourses'
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue'
+import { replaceUrlParams, useUrlParams } from '@/lib/hooks/useUrlParams'
 import { useAuth } from '@/lib/auth'
-import { EXCHANGE_COUNT, EXCHANGE_NAMES } from '@/lib/exchanges'
+import { EXCHANGE_COUNT } from '@/lib/exchanges'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
 
-const FEATURES = [
-  { Icon: BarChart2, label: '시세 차트' },
-  { Icon: Bell,      label: '목표가 알림' },
-  { Icon: TrendingUp, label: '실시간 랭킹' },
-] as const
-
 function LoginBanner() {
-  const { isAuthenticated, isLoading } = useAuth()
+  const { isAuthenticated, isLoading, authStatus } = useAuth()
 
   // 로그인 판정이 끝나기 전에는 배너를 띄우지 않는다 (깜빡임 방지)
-  if (isLoading || isAuthenticated) return null
+  if (isLoading || isAuthenticated || authStatus === 'unavailable') return null
 
   return (
-    <div className="mx-4 mt-3 mb-1 rounded-2xl bg-blue-50 border border-blue-100 px-4 py-4">
-      <p className="text-xs text-blue-500 font-semibold mb-0.5">거래소별 시세를 한 곳에서 비교</p>
-      <p className="text-sm font-bold text-gray-900 mb-2">최저가 거래소를 바로 찾아드려요</p>
-
-      <div className="flex items-center gap-1.5 mb-3 text-[11px] text-gray-500">
-        <span className="truncate">{EXCHANGE_NAMES.join(' · ')}</span>
-        <ArrowRight size={12} className="text-blue-400 flex-shrink-0" />
-        <span className="font-semibold text-blue-600 flex-shrink-0">최저가</span>
-      </div>
-
-      <div className="flex gap-4 mb-4">
-        {FEATURES.map(({ Icon, label }) => (
-          <div key={label} className="flex items-center gap-1.5">
-            <Icon size={13} className="text-blue-400 flex-shrink-0" />
-            <span className="text-[11px] text-gray-600">{label}</span>
-          </div>
-        ))}
-      </div>
+    <div className="mx-4 my-3 rounded-2xl bg-blue-50 border border-blue-100 px-4 py-3">
+      <p className="mb-2.5 text-sm font-bold text-gray-900">관심 회원권이 목표가 이하이면 알려드립니다</p>
 
       <button
         onClick={() => { window.location.href = `${API_URL}/oauth2/authorization/google` }}
@@ -63,7 +44,7 @@ function LoginBanner() {
         Google로 계속하기
       </button>
       <Link href="/pricing" className="mt-2 block text-center text-xs font-semibold text-blue-600 hover:underline">
-        구독 상품과 가격 먼저 보기
+        구독 상품 보기
       </Link>
     </div>
   )
@@ -85,19 +66,59 @@ const SORTS = [
   { label: '가격 높은순', value: 'price_desc' },
 ] as const
 
-export default function HomePage() {
-  const [keyword, setKeyword] = useState('')
-  const [membershipType, setMembershipType] = useState('')
-  const [sort, setSort] = useState<'latest' | 'price_asc' | 'price_desc'>('latest')
-  const sentinelRef = useRef<HTMLDivElement>(null)
-  const debouncedKeyword = useDebouncedValue(keyword, 300)
+interface EmptyResultProps {
+  keyword: string
+  filtered: boolean
+  onClearKeyword: () => void
+  onClearType: () => void
+}
 
-  const { courses, isLoading, isLoadingMore, hasMore, loadMore } = useCourseList({
+function EmptyResult({ keyword, filtered, onClearKeyword, onClearType }: EmptyResultProps) {
+  const buttonClassName =
+    'min-h-11 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50'
+
+  return (
+    <div role="status" className="flex flex-col items-center px-4 py-16 text-center">
+      <p className="text-sm font-semibold text-gray-700">
+        {keyword ? `'${keyword}' 검색 결과가 없습니다` : '조건에 맞는 회원권이 없습니다'}
+      </p>
+      {keyword && (
+        <p className="mt-1 text-sm text-gray-500">골프장 이름 일부만 입력해 보세요. 예: 레이크사이드</p>
+      )}
+      <div className="mt-3 flex flex-wrap justify-center gap-2">
+        {keyword && (
+          <button type="button" onClick={onClearKeyword} className={buttonClassName}>검색어 지우기</button>
+        )}
+        {filtered && (
+          <button type="button" onClick={onClearType} className={buttonClassName}>전체 구분에서 찾기</button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default function HomePage() {
+  const params = useUrlParams()
+  const [typedKeyword, setTypedKeyword] = useState<string | null>(null)
+  const debouncedTypedKeyword = useDebouncedValue(typedKeyword, 300)
+  const sentinelRef = useRef<HTMLDivElement>(null)
+
+  const urlKeyword = params.get('q') ?? ''
+  const keyword = typedKeyword ?? urlKeyword
+  const debouncedKeyword = debouncedTypedKeyword ?? urlKeyword
+  const membershipType = MEMBERSHIP_TYPES.find(({ value }) => value === params.get('type'))?.value ?? ''
+  const sort = SORTS.find(({ value }) => value === params.get('sort'))?.value ?? 'latest'
+
+  const { courses, isLoading, isLoadingMore, hasMore, loadMore, error, retry } = useCourseList({
     keyword: debouncedKeyword,
     category: 'GOLF',
     membershipType,
     sort,
   })
+
+  useEffect(() => {
+    if (debouncedTypedKeyword !== null) replaceUrlParams({ q: debouncedTypedKeyword })
+  }, [debouncedTypedKeyword])
 
   useEffect(() => {
     const el = sentinelRef.current
@@ -122,67 +143,68 @@ export default function HomePage() {
       </p>
 
       <AttendancePopup />
-      <LoginBanner />
 
       {/* 검색 */}
       <div className="px-4 pt-3 pb-2">
-        <div className="flex items-center gap-2 bg-gray-100 rounded-xl px-3 py-2.5">
-          <Search size={16} className="text-gray-400 flex-shrink-0" />
+        <div className="flex items-center gap-2 bg-gray-100 rounded-xl px-3 focus-within:ring-2 focus-within:ring-blue-500">
+          <Search size={16} aria-hidden="true" className="text-gray-500 flex-shrink-0" />
           <input
             type="text"
             placeholder="골프장 이름 검색"
+            aria-label="골프장 이름 검색"
             value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            className="flex-1 bg-transparent text-sm text-gray-900 placeholder-gray-400 outline-none"
+            onChange={(e) => setTypedKeyword(e.target.value)}
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-gray-900 placeholder-gray-500 outline-none"
           />
         </div>
       </div>
 
-      {/* 구분 필터 칩 + 정렬 */}
-      <div className="flex items-center gap-3 px-4 py-2">
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto scrollbar-hide">
-          {MEMBERSHIP_TYPES.map(({ label, value }) => (
-            <button
-              key={value}
-              onClick={() => setMembershipType(value)}
-              className={cn(
-                'flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium border transition-colors',
-                membershipType === value
-                  ? 'bg-blue-500 text-white border-blue-500'
-                  : 'bg-white text-gray-500 border-gray-200',
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value as typeof sort)}
-          className="flex-shrink-0 text-xs text-gray-500 bg-transparent border-none outline-none cursor-pointer"
-        >
-          {SORTS.map(({ label, value }) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
+      {/* 구분 필터 칩 */}
+      <div className="flex flex-wrap gap-x-1.5 px-4 pb-2">
+        {MEMBERSHIP_TYPES.map(({ label, value }) => (
+          <ChoiceButton
+            key={value}
+            selected={membershipType === value}
+            onSelect={() => replaceUrlParams({ type: value })}
+            pillClassName={cn(
+              'rounded-full border',
+              membershipType === value
+                ? 'bg-blue-500 text-white border-blue-500'
+                : 'bg-white text-gray-600 border-gray-200',
+            )}
+          >
+            {label}
+          </ChoiceButton>
+        ))}
       </div>
 
       {/* 시장 요약 스트립 */}
       <MarketSummaryStrip />
 
+      <LoginBanner />
+
       {/* 목록 */}
       <section aria-labelledby="course-price-comparison-title" className="border-t border-gray-200 bg-white">
-        <div className="flex items-end justify-between px-4 py-4 lg:px-6">
+        <div className="flex items-center justify-between px-4 py-3 lg:px-6">
           <div>
             <h2 id="course-price-comparison-title" className="text-base font-bold text-gray-900">
               회원권 최저가 비교
             </h2>
             <p className="mt-1 text-xs text-gray-500">거래소별 최신 시세 기준</p>
           </div>
-          <p className="hidden text-xs text-gray-400 sm:block">카드를 누르면 상세 비교로 이동</p>
+          <select
+            aria-label="정렬"
+            value={sort}
+            onChange={(e) => replaceUrlParams({ sort: e.target.value === 'latest' ? '' : e.target.value })}
+            className="min-h-11 flex-shrink-0 cursor-pointer bg-transparent text-right text-sm text-gray-600 outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          >
+            {SORTS.map(({ label, value }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
         </div>
 
-        <div className="hidden grid-cols-[minmax(180px,0.9fr)_minmax(210px,0.9fr)_minmax(300px,1.4fr)_16px] gap-6 border-y border-gray-100 bg-gray-50 px-6 py-2.5 text-[11px] font-semibold text-gray-500 lg:grid">
+        <div className="hidden grid-cols-[minmax(180px,0.9fr)_minmax(210px,0.9fr)_minmax(300px,1.4fr)_16px] gap-6 border-y border-gray-100 bg-gray-50 px-6 py-2.5 text-xs font-semibold text-gray-500 lg:grid">
           <span>회원권</span>
           <span>가장 낮은 거래소</span>
           <span>거래소별 가격 비교</span>
@@ -208,9 +230,23 @@ export default function HomePage() {
               ))}
 
           {!isLoading && courses.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-              <p className="text-sm">검색 결과가 없어요</p>
-            </div>
+            error ? (
+              <RetryNotice
+                title="시세를 불러오지 못했습니다"
+                description="잠시 뒤 다시 시도해 주세요."
+                onRetry={retry}
+              />
+            ) : (
+              <EmptyResult
+                keyword={debouncedKeyword.trim()}
+                filtered={membershipType !== ''}
+                onClearKeyword={() => setTypedKeyword('')}
+                onClearType={() => replaceUrlParams({ type: '' })}
+              />
+            )
+          )}
+          {courses.length > 0 && error && !isLoadingMore && (
+            <RetryNotice title="목록을 더 불러오지 못했습니다" onRetry={retry} className="py-6" />
           )}
         </div>
       </section>

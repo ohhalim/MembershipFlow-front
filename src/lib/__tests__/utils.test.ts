@@ -1,4 +1,4 @@
-import { formatPrice, formatPriceCompact, formatChangeRate, changeRateColor, priceGap, formatMembershipType, daysSince, isStale, formatStaleness, formatWon, discountedPrice } from '../utils'
+import { formatPrice, formatPriceCompact, formatPriceExact, formatCollectedAt, formatChangeRate, changeRateColor, formatMembershipType, daysSince, isStale, formatStaleness, formatWon, formatAmount, discountedPrice } from '../utils'
 
 function daysAgoIso(days: number): string {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
@@ -49,6 +49,32 @@ describe('formatPriceCompact', () => {
   })
 })
 
+describe('formatPriceExact', () => {
+  it.each([
+    [1_045_000_000, '10억 4,500만'],
+    [1_050_000_000, '10억 5,000만'],
+    [2_700_000_000, '27억'],
+    [88_000_000, '8,800만'],
+  ])('%d원을 반올림하지 않고 %s으로 표시한다', (price, expected) => {
+    expect(formatPriceExact(price)).toBe(expected)
+  })
+})
+
+describe('formatCollectedAt', () => {
+  it.each([
+    ['2026-12-22T07:00:11', '12월 22일 오전 7시 수집'],
+    ['2026-01-05T00:10:00', '1월 5일 오전 12시 수집'],
+    ['2026-01-05T12:10:00', '1월 5일 오후 12시 수집'],
+    ['2026-01-05T19:10:00', '1월 5일 오후 7시 수집'],
+  ])('%s를 %s으로 표시한다', (value, expected) => {
+    expect(formatCollectedAt(value)).toBe(expected)
+  })
+
+  it('시각이 없는 값은 표시하지 않는다', () => {
+    expect(formatCollectedAt('2026-07-08')).toBeNull()
+  })
+})
+
 describe('formatChangeRate', () => {
   it('양수는 ▲ 기호', () => {
     expect(formatChangeRate(2.5)).toBe('▲ 2.5%')
@@ -63,13 +89,13 @@ describe('formatChangeRate', () => {
 
 describe('changeRateColor', () => {
   it('양수는 빨강', () => {
-    expect(changeRateColor(1)).toBe('text-red-500')
+    expect(changeRateColor(1)).toBe('text-red-600')
   })
   it('음수는 파랑', () => {
-    expect(changeRateColor(-1)).toBe('text-blue-500')
+    expect(changeRateColor(-1)).toBe('text-blue-600')
   })
   it('0은 회색', () => {
-    expect(changeRateColor(0)).toBe('text-gray-400')
+    expect(changeRateColor(0)).toBe('text-gray-500')
   })
 })
 
@@ -99,15 +125,6 @@ describe('formatMembershipType', () => {
   })
 })
 
-describe('priceGap', () => {
-  it('목표가가 현재가보다 낮으면 음수', () => {
-    expect(priceGap(230_000_000, 250_000_000)).toBe(-8)
-  })
-  it('목표가가 현재가보다 높으면 양수', () => {
-    expect(priceGap(270_000_000, 250_000_000)).toBe(8)
-  })
-})
-
 describe('formatWon / discountedPrice', () => {
   it('원 단위 금액을 천 단위 구분 기호와 함께 표시한다', () => {
     expect(formatWon(9000)).toBe('9,000원')
@@ -118,5 +135,16 @@ describe('formatWon / discountedPrice', () => {
     expect(discountedPrice(10000, 10)).toBe(9000)
     expect(discountedPrice(90000, 10)).toBe(81000)
     expect(discountedPrice(9999, 10)).toBe(9000)
+  })
+})
+
+describe('formatAmount', () => {
+  it.each([
+    [1_045_000_000, '10억 4,500만원'],
+    [30_000, '3만원'],
+    [7_500, '7,500원'],
+    [1_045_001_000, '1,045,001,000원'],
+  ])('%d원을 금액이 바뀌지 않게 %s으로 표시한다', (amount, expected) => {
+    expect(formatAmount(amount)).toBe(expected)
   })
 })

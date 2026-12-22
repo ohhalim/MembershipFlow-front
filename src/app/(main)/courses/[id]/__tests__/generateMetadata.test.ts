@@ -40,6 +40,20 @@ describe('CourseDetailPage generateMetadata', () => {
     expect(metadata.description).toMatch(/^경기도 용인시 · 가야/)
   })
 
+  it('주소가 아닌 설명문은 description에 붙이지 않는다', async () => {
+    mockServerFetch.mockResolvedValue({
+      id: 28, name: '레이크사이드', region: '서울', category: 'GOLF',
+      membershipType: 'REGULAR', latestPrice: 1_045_000_000, changeRate: 0,
+      updatedAt: '2026-12-22', sources: [],
+      info: { address: '서울 강남기준 약 30킬로미터 정도에 위치하면서, 접근성' },
+    })
+    const { generateMetadata } = await import('../page')
+
+    const metadata = await generateMetadata({ params: Promise.resolve({ id: '28' }) })
+
+    expect(metadata.description).toMatch(/^레이크사이드/)
+  })
+
   it('info가 없으면 description에 지역 접두어를 붙이지 않는다', async () => {
     mockServerFetch.mockResolvedValue({
       id: 2, name: '가야', region: '경남', category: 'GOLF',

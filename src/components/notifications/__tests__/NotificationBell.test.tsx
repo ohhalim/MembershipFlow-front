@@ -121,4 +121,58 @@ describe('NotificationBell', () => {
     expect(mockShowAccessNotice).toHaveBeenCalledWith('subscription')
     expect(screen.queryByText('서울 CC')).not.toBeInTheDocument()
   })
+
+  it('구독 확인이 실패하면 패널에서 다시 시도할 수 있다', async () => {
+    const mutate = jest.fn().mockResolvedValue({ serviceActive: true })
+    mockUseSubscription.mockReturnValue({
+      data: undefined, isLoading: false, error: { status: 500 }, mutate,
+    })
+
+    render(<NotificationBell />)
+    fireEvent.click(screen.getByLabelText('알림'))
+    expect(screen.getByRole('alert')).toHaveTextContent('구독 상태를 확인하지 못했습니다')
+
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    await waitFor(() => expect(mutate).toHaveBeenCalled())
+    expect(mockShowAccessNotice).not.toHaveBeenCalled()
+  })
+
+  it('다시 확인한 결과 구독이 없으면 패널을 닫고 구독 안내를 표시한다', async () => {
+    mockUseSubscription.mockReturnValue({
+      data: undefined, isLoading: false, error: { status: 500 }, mutate: jest.fn().mockResolvedValue(null),
+    })
+
+    render(<NotificationBell />)
+    fireEvent.click(screen.getByLabelText('알림'))
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+
+    await waitFor(() => expect(mockShowAccessNotice).toHaveBeenCalledWith('subscription'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('알림 목록 요청이 실패하면 알림 없음 대신 오류를 표시한다', () => {
+    const retry = jest.fn()
+    mockUseAlertContext.mockReturnValue({
+      alerts: [], unreadCount: 0, isLoading: false, error: new Error('500'), retry, markRead: mockMarkRead,
+    })
+    render(<NotificationBell />)
+    fireEvent.click(screen.getByLabelText('알림'))
+
+    expect(screen.queryByText('알림이 없습니다')).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('알림을 불러오지 못했습니다')
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(retry).toHaveBeenCalled()
+  })
+
+  it('읽음 처리가 실패해도 코스 상세 페이지로 이동한다', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    mockMarkRead.mockRejectedValue(new Error('500'))
+    render(<NotificationBell />)
+    fireEvent.click(screen.getByLabelText('알림'))
+    fireEvent.click(screen.getByText('서울 CC'))
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/courses/10'))
+    expect(log).toHaveBeenCalled()
+    log.mockRestore()
+  })
 })

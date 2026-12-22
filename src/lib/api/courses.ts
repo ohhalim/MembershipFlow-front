@@ -45,10 +45,18 @@ export interface RankingPage {
   totalElements: number
 }
 
+const COURSE_NAME_SUFFIX = /(cc|gc|컨트리클럽|골프클럽|골프장)+$/i
+
+export function normalizeCourseKeyword(keyword: string): string {
+  const compact = keyword.replace(/\s+/g, '')
+  return compact.replace(COURSE_NAME_SUFFIX, '') || compact
+}
+
 export const coursesApi = {
   async getList(params: CourseListParams = {}, page = 0): Promise<CourseListPage> {
     const query = new URLSearchParams()
-    if (params.keyword) query.set('q', params.keyword)
+    const keyword = normalizeCourseKeyword(params.keyword ?? '')
+    if (keyword) query.set('q', keyword)
     if (params.category && params.category !== '전체') query.set('courseType', params.category)
     if (params.membershipType) query.set('membershipType', params.membershipType)
     if (params.sort) query.set('sort', params.sort)
@@ -104,6 +112,7 @@ export const coursesApi = {
         courseId: item.courseId,
         courseName: item.name,
         region: item.region,
+        membershipType: item.membershipType ?? null,
         latestPrice: item.currentPrice,
         changeRate: item.changeRate,
       })),

@@ -14,6 +14,7 @@ import { useSubscriptionPlans, useMySubscription } from '@/lib/hooks/useSubscrip
 import { useMyCoupons } from '@/lib/hooks/useCoupons'
 import { subscriptionApi } from '@/lib/api/subscription'
 import { checkoutCoupon, couponLastDay } from '@/lib/api/coupon'
+import { annualPlanSaving } from '@/lib/planSaving'
 import { billingCycleUnit, discountedPrice, formatPrice, formatWon } from '@/lib/utils'
 import type { SubscriptionPlan } from '@/lib/types'
 
@@ -64,7 +65,9 @@ function SubscriptionPageContent() {
   const [success, setSuccess] = useState(() => searchParams.get('success') === '1')
 
   const serviceActive = mySubscription?.serviceActive ?? false
-  const coupon = serviceActive ? null : checkoutCoupon(coupons)
+  const cancelRequired = mySubscription?.cancelRequired ?? false
+  const canCheckout = !serviceActive && !cancelRequired
+  const coupon = canCheckout ? checkoutCoupon(coupons) : null
   const discountRate = confirmedDiscountRate !== undefined
     ? confirmedDiscountRate
     : coupon?.discountRate ?? null
@@ -169,13 +172,17 @@ function SubscriptionPageContent() {
   }
 
   async function handleCancel() {
-    if (!confirm('구독을 해지하시겠어요? 현재 기간까지는 이용 가능해요.')) return
+    const question = cancelRequired
+      ? '구독을 해지하시겠어요? 바로 해지되고, 해지 후에 다시 구독할 수 있어요.'
+      : '구독을 해지하시겠어요? 현재 기간까지는 이용 가능해요.'
+    if (!confirm(question)) return
     setLoading(true)
+    setError(null)
     try {
       await subscriptionApi.cancel()
       await mutate()
-    } catch {
-      setError('해지 중 오류가 발생했어요')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '해지 중 오류가 발생했어요')
     } finally {
       setLoading(false)
     }
@@ -186,7 +193,7 @@ function SubscriptionPageContent() {
       <Header
         title="구독 관리"
         left={
-          <button onClick={() => router.back()} className="p-1 -ml-1">
+          <button onClick={() => router.back()} aria-label="뒤로 가기" className="-my-2 -ml-3 inline-flex h-11 w-11 items-center justify-center">
             <ChevronLeft size={22} className="text-gray-700" />
           </button>
         }
@@ -212,17 +219,27 @@ function SubscriptionPageContent() {
               {formatPrice(mySubscription.plan.price)} / {billingCycleUnit(mySubscription.plan.billingCycle)}
               {cancelled && mySubscription.serviceEndsAt
                 ? ` · 이용 종료일: ${mySubscription.serviceEndsAt.slice(0, 10)}`
-                : mySubscription.nextBillingAt
+                : mySubscription.nextBillingAt && !cancelRequired
                   ? ` · 다음 결제: ${mySubscription.nextBillingAt.slice(0, 10)}`
                   : ''}
             </p>
+            {cancelRequired && (
+              <p className="mt-2 text-xs leading-relaxed text-gray-700">
+                {mySubscription.status === 'SUSPENDED'
+                  ? '구독이 일시정지되어 유료 기능을 사용할 수 없어요.'
+                  : '결제가 완료되지 않아 유료 기능을 사용할 수 없어요.'}{' '}
+                다시 구독하려면 지금 구독을 먼저 해지해주세요.
+              </p>
+            )}
           </div>
         )}
 
         {/* 플랜 목록 */}
-        <h2 className="text-sm font-semibold text-gray-700 mb-3">
-          {serviceActive ? '현재 플랜' : '플랜 선택'}
-        </h2>
+        {!cancelRequired && (
+          <h2 className="text-sm font-semibold text-gray-700 mb-3">
+            {serviceActive ? '현재 플랜' : '플랜 선택'}
+          </h2>
+        )}
 
         {coupon && (
           <p className="mb-3 rounded-xl bg-blue-50 px-3 py-2 text-xs text-blue-700">
@@ -230,7 +247,7 @@ function SubscriptionPageContent() {
           </p>
         )}
 
-        {plansLoading ? (
+        {cancelRequired ? null : plansLoading ? (
           <div className="space-y-3 mb-6">
             {[1, 2].map((i) => <Skeleton key={i} className="w-full h-24 rounded-2xl" />)}
           </div>
@@ -239,6 +256,7 @@ function SubscriptionPageContent() {
             {plans?.map((plan) => {
               const isCurrent = serviceActive && mySubscription?.plan.id === plan.id
               const isSelected = selectedPlan?.id === plan.id
+              const saving = annualPlanSaving(plan, plans)
 
               return (
                 <button
@@ -251,6 +269,7 @@ function SubscriptionPageContent() {
                     }
                   }}
                   disabled={isCurrent}
+                  aria-pressed={isSelected}
                   className={cn(
                     'w-full text-left rounded-2xl border p-4 transition-colors',
                     isCurrent
@@ -265,18 +284,19 @@ function SubscriptionPageContent() {
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-bold text-gray-900">{plan.name}</p>
                         {isCurrent && (
-                          <span className="text-[10px] text-blue-600 font-semibold bg-blue-100 px-1.5 py-0.5 rounded">현재</span>
+                          <span className="text-xs text-blue-700 font-semibold bg-blue-100 px-1.5 py-0.5 rounded">현재</span>
                         )}
                       </div>
                       <p className="text-xs text-gray-500 mt-1">{plan.description}</p>
+                      {saving && <p className="mt-1 text-xs font-medium text-blue-600">{saving}</p>}
                     </div>
                     <div className="text-right ml-3">
                       <p className="text-sm font-bold text-gray-900">{formatPrice(plan.price)}</p>
-                      <p className="text-[10px] text-gray-400">/ {billingCycleUnit(plan.billingCycle)}</p>
+                      <p className="text-xs text-gray-500">/ {billingCycleUnit(plan.billingCycle)}</p>
                     </div>
                   </div>
                   {isSelected && !isCurrent && (
-                    <div className="flex items-center gap-1 mt-2 text-blue-500">
+                    <div className="flex items-center gap-1 mt-2 text-blue-600">
                       <Check size={13} />
                       <span className="text-xs font-medium">선택됨</span>
                     </div>
@@ -298,13 +318,13 @@ function SubscriptionPageContent() {
           <p className="mb-4 text-xs text-gray-500">구독 정보를 불러오지 못했어요. 결제 상태를 확인한 뒤 다시 시도해주세요.</p>
         )}
 
-        {!serviceActive && selectedPlan && (
+        {canCheckout && selectedPlan && (
           <div className="mb-4 rounded-2xl border border-gray-200 bg-gray-50 p-4">
             <div className="flex items-center justify-between text-sm">
               <span className="font-medium text-gray-700">최초 결제 금액</span>
               <span>
                 {discountRate != null && (
-                  <span className="mr-1.5 text-xs text-gray-400 line-through">{formatWon(selectedPlan.price)}</span>
+                  <span className="mr-1.5 text-xs text-gray-500 line-through">{formatWon(selectedPlan.price)}</span>
                 )}
                 <strong className="text-gray-900">{firstPaymentLabel}</strong>
               </span>
@@ -338,7 +358,7 @@ function SubscriptionPageContent() {
         )}
 
         {/* CTA */}
-        {!serviceActive ? (
+        {canCheckout ? (
           <Button
             fullWidth
             size="lg"
@@ -351,16 +371,20 @@ function SubscriptionPageContent() {
                 ? `${firstPaymentLabel} 결제하고 ${selectedPlan.name} 시작하기`
                 : '플랜을 선택해주세요'}
           </Button>
+        ) : cancelRequired ? (
+          <Button fullWidth size="lg" onClick={handleCancel} disabled={loading}>
+            {loading ? '처리 중...' : '구독 해지하기'}
+          </Button>
         ) : canCancel ? (
           <button
             onClick={handleCancel}
             disabled={loading}
-            className="w-full text-sm text-gray-400 underline underline-offset-2 py-2 disabled:opacity-50"
+            className="w-full min-h-11 text-sm text-gray-600 underline underline-offset-2 disabled:opacity-50"
           >
             {loading ? '처리 중...' : '구독 해지하기'}
           </button>
         ) : (
-          <p className="py-2 text-center text-xs text-gray-400">
+          <p className="py-2 text-center text-xs text-gray-500">
             이용 종료일까지 현재 구독을 사용할 수 있어요.
           </p>
         )}

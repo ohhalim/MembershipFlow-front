@@ -62,6 +62,57 @@ describe('WatchlistPage', () => {
     expect(screen.getByText('2억 3,000만원')).toBeInTheDocument()
   })
 
+  it('현재가가 목표가보다 높으면 남은 금액을 표시한다', () => {
+    render(<WatchlistPage />)
+    expect(screen.getByText('목표가까지 2,000만원 남음')).toBeInTheDocument()
+    expect(screen.queryByText('목표가 도달')).not.toBeInTheDocument()
+  })
+
+  it.each([230000000, 229000000])('현재가 %d원이 목표가 이하이면 도달로 표시한다', (latestPrice) => {
+    mockUseWatchlist.mockReturnValue({
+      data: [{ ...mockItems[0], latestPrice }], isLoading: false, update: mockUpdate, remove: mockRemove,
+    })
+    render(<WatchlistPage />)
+    expect(screen.getByText('목표가 도달')).toBeInTheDocument()
+    expect(screen.queryByText(/남음/)).not.toBeInTheDocument()
+  })
+
+  it('입력한 금액을 억 단위로 보여 주고 입력을 마치면 쉼표를 넣는다', async () => {
+    render(<WatchlistPage />)
+    const input = screen.getByLabelText('목표가(원)', { selector: '#target-price-2' })
+
+    fireEvent.change(input, { target: { value: '1045000000' } })
+    expect(screen.getByText('입력한 금액: 10억 4,500만원')).toBeInTheDocument()
+
+    fireEvent.blur(input)
+    expect(input).toHaveValue('1,045,000,000')
+    fireEvent.submit(screen.getByRole('form', { name: '제주 CC 목표가 설정' }))
+    await waitFor(() => {
+      expect(mockUpdate).toHaveBeenCalledWith(2, { targetPrice: 1045000000, alertYn: false })
+    })
+  })
+
+  it('만원 단위가 아닌 금액은 원 단위까지 표시한다', () => {
+    render(<WatchlistPage />)
+    fireEvent.change(screen.getByLabelText('목표가(원)', { selector: '#target-price-2' }), {
+      target: { value: '9000' },
+    })
+    expect(screen.getByText('입력한 금액: 9,000원')).toBeInTheDocument()
+  })
+
+  it('같은 골프장의 다른 상품을 구분할 수 있게 상품 정보를 표시한다', () => {
+    mockUseWatchlist.mockReturnValue({
+      data: [
+        { ...mockItems[0], courseName: '오펠(14,000)', region: null },
+        { ...mockItems[1], courseName: '오펠프리미엄(19000)', region: null },
+      ],
+      isLoading: false, update: mockUpdate, remove: mockRemove,
+    })
+    render(<WatchlistPage />)
+    expect(screen.getByText('분양가 1.4억')).toBeInTheDocument()
+    expect(screen.getByText('프리미엄, 분양가 1.9억')).toBeInTheDocument()
+  })
+
   it('알림 토글을 렌더링한다', () => {
     render(<WatchlistPage />)
     const toggles = screen.getAllByRole('switch')
@@ -118,13 +169,37 @@ describe('WatchlistPage', () => {
     expect(mockUpdate).not.toHaveBeenCalled()
   })
 
+  it('아이콘 버튼마다 어떤 종목의 무엇인지 이름이 있다', () => {
+    render(<WatchlistPage />)
+    expect(screen.getByRole('link', { name: '종목 추가' })).toHaveAttribute('href', '/home')
+    expect(screen.getByRole('switch', { name: '서울 CC 알림' })).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: '제주 CC 알림' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '' })).not.toBeInTheDocument()
+  })
+
   it('삭제 버튼 클릭 시 remove를 호출한다', async () => {
     render(<WatchlistPage />)
-    const deleteButtons = screen.getAllByRole('button', { name: '' })
-    fireEvent.click(deleteButtons[0])
+    fireEvent.click(screen.getByRole('button', { name: '서울 CC 삭제' }))
     await waitFor(() => {
       expect(mockRemove).toHaveBeenCalledWith(1)
     })
+  })
+
+  it('삭제가 실패하면 항목을 유지하고 이유를 표시한다', async () => {
+    mockRemove.mockRejectedValue(new Error('500'))
+    render(<WatchlistPage />)
+    fireEvent.click(screen.getByRole('button', { name: '서울 CC 삭제' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('관심 종목에서 삭제하지 못했습니다')
+    expect(screen.getByText('서울 CC')).toBeInTheDocument()
+  })
+
+  it('알림 전환이 실패하면 이유를 표시한다', async () => {
+    mockUpdate.mockRejectedValue(new Error('500'))
+    render(<WatchlistPage />)
+    fireEvent.click(screen.getAllByRole('switch')[0])
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('알림 설정을 바꾸지 못했습니다')
   })
 
   it('목록이 비었을 때 빈 상태를 표시한다', () => {
@@ -141,6 +216,29 @@ describe('WatchlistPage', () => {
     })
     const { container } = render(<WatchlistPage />)
     expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
+  })
+
+  it('구독 확인이 실패하면 구독 안내 대신 재시도를 표시한다', () => {
+    const mutate = jest.fn()
+    mockUseSubscription.mockReturnValue({
+      data: undefined, isLoading: false, error: { status: 500 }, mutate,
+    })
+
+    render(<WatchlistPage />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('구독 상태를 확인하지 못했습니다')
+    expect(screen.queryByText('구독이 필요해요')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(mutate).toHaveBeenCalled()
+  })
+
+  it('목록 요청이 실패하면 오류와 재시도를 표시한다', () => {
+    mockUseWatchlist.mockReturnValue({
+      data: undefined, isLoading: false, error: new Error('500'), mutate: jest.fn(),
+      update: mockUpdate, remove: mockRemove,
+    })
+    render(<WatchlistPage />)
+    expect(screen.getByRole('alert')).toHaveTextContent('관심 종목을 불러오지 못했습니다')
   })
 
   it('로그인했지만 구독하지 않은 사용자는 관심 목록에 들어갈 수 없다', () => {

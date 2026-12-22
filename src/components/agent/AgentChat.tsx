@@ -7,6 +7,7 @@ import { Bot, MessageCircle, Mic, Send, Square, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/lib/auth'
 import { useTodayParticipants } from '@/lib/hooks/useAttendance'
+import { useModalKeys } from '@/lib/hooks/useModalKeys'
 import { useWatchlist } from '@/lib/hooks/useWatchlist'
 import { useSpeechRecognition } from '@/lib/hooks/useSpeechRecognition'
 import {
@@ -93,6 +94,8 @@ function AgentChatPanel() {
   const dialogRef = useRef<HTMLElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const openButtonRef = useRef<HTMLButtonElement>(null)
+  const returnFocus = useRef(false)
   const { add, update } = useWatchlist(false)
 
   const appendSpeech = useCallback((text: string) => {
@@ -112,7 +115,11 @@ function AgentChatPanel() {
   }
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      if (returnFocus.current) openButtonRef.current?.focus()
+      returnFocus.current = false
+      return
+    }
     if (autoOpen === 'active') {
       rememberAutoOpened()
       dialogRef.current?.focus()
@@ -121,10 +128,12 @@ function AgentChatPanel() {
     }
   }, [open, autoOpen])
 
-  function close() {
+  const close = useCallback(() => {
+    returnFocus.current = true
     setOpen(false)
     setAutoOpen('done')
-  }
+  }, [])
+  useModalKeys(dialogRef, open, close)
 
   function newId(): number {
     const id = nextId.current
@@ -134,6 +143,7 @@ function AgentChatPanel() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (document.activeElement !== inputRef.current) dialogRef.current?.focus()
     void send(input)
   }
 
@@ -196,6 +206,7 @@ function AgentChatPanel() {
   if (!open) {
     return (
       <button
+        ref={openButtonRef}
         type="button"
         aria-label="가격 알림 도우미 열기"
         onClick={() => setOpen(true)}
@@ -220,9 +231,6 @@ function AgentChatPanel() {
         role="dialog"
         aria-modal="true"
         aria-label="가격 알림 도우미"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') close()
-        }}
         className="flex h-[min(44rem,100%)] w-full max-w-2xl flex-col rounded-2xl border border-gray-100 bg-white shadow-2xl outline-none"
       >
         <header className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
@@ -234,7 +242,7 @@ function AgentChatPanel() {
             type="button"
             aria-label="닫기"
             onClick={close}
-            className="p-1 rounded-lg text-gray-500 hover:bg-gray-100"
+            className="-my-2 -mr-3 inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100"
           >
             <X size={18} />
           </button>
@@ -251,7 +259,7 @@ function AgentChatPanel() {
                   key={example}
                   type="button"
                   onClick={() => sendExample(example)}
-                  className="rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+                  className="min-h-11 rounded-full border border-gray-200 px-4 text-sm text-gray-700 hover:bg-gray-50"
                 >
                   {example}
                 </button>
@@ -281,13 +289,14 @@ function AgentChatPanel() {
                       proposal={message.proposal}
                       status={proposals[message.id] ?? IDLE_PROPOSAL}
                       onConfirm={() => confirm(message.id, message.proposal as AgentProposal)}
+                      onLeave={() => setOpen(false)}
                     />
                   )}
                 </div>
               )}
             </div>
           ))}
-          {pending && <p className="text-xs text-gray-400">답변을 준비하고 있습니다…</p>}
+          {pending && <p className="text-xs text-gray-500">답변을 준비하고 있습니다…</p>}
         </div>
 
         <form onSubmit={submit} className="border-t border-gray-100 px-3 py-2">
@@ -299,7 +308,7 @@ function AgentChatPanel() {
                 aria-pressed={speech.listening}
                 onClick={speech.listening ? speech.stop : speech.start}
                 className={cn(
-                  'p-2 rounded-full',
+                  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full',
                   speech.listening ? 'bg-red-50 text-red-500 animate-pulse' : 'text-gray-500 hover:bg-gray-100',
                 )}
               >
@@ -313,22 +322,22 @@ function AgentChatPanel() {
               maxLength={AGENT_MESSAGE_MAX_LENGTH}
               placeholder={speech.listening ? '듣고 있습니다…' : '예: 레이크사이드 1억 아래면 알려줘'}
               aria-label="메시지"
-              className="flex-1 min-w-0 rounded-xl bg-gray-50 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+              className="min-h-11 flex-1 min-w-0 rounded-xl bg-gray-50 px-3 text-base text-gray-900 placeholder-gray-500 outline-none focus:ring-2 focus:ring-blue-500"
             />
             <button
               type="submit"
               aria-label="보내기"
               disabled={pending || !input.trim()}
-              className="p-2 rounded-full text-blue-500 hover:bg-blue-50 disabled:text-gray-300 disabled:hover:bg-transparent"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-blue-600 hover:bg-blue-50 disabled:text-gray-300 disabled:hover:bg-transparent"
             >
               <Send size={18} />
             </button>
           </div>
-          <div className="mt-1 flex justify-between text-[11px] text-gray-400">
-            <span role={speech.error ? 'alert' : undefined} className={cn(speech.error && 'text-red-500')}>
+          <div className="mt-1 flex justify-between gap-3 text-xs text-gray-500">
+            <span role={speech.error ? 'alert' : undefined} className={cn(speech.error && 'text-red-600')}>
               {speech.error ?? '등록은 확인 카드의 버튼을 눌러야 저장됩니다'}
             </span>
-            {remaining !== null && <span>오늘 남은 횟수 {remaining}회</span>}
+            {remaining !== null && <span className="shrink-0">오늘 남은 횟수 {remaining}회</span>}
           </div>
         </form>
       </section>
@@ -340,30 +349,32 @@ function ProposalCard({
   proposal,
   status,
   onConfirm,
+  onLeave,
 }: {
   proposal: AgentProposal
   status: ProposalStatus
   onConfirm: () => void
+  onLeave: () => void
 }) {
   return (
     <div className="mt-2 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm">
       <p className="font-semibold text-gray-900">{proposal.courseName}</p>
       <p className="mt-0.5 text-gray-700">목표가 {formatPrice(proposal.targetPrice)} 이하일 때 알림</p>
       {proposal.currentPrice !== null && (
-        <p className="text-xs text-gray-500">현재가 {formatPrice(proposal.currentPrice)}</p>
+        <p className="text-xs text-gray-600">현재가 {formatPrice(proposal.currentPrice)}</p>
       )}
       {!proposal.subscriber && (
-        <p className="mt-1 text-xs text-gray-500">메일 알림은 구독 회원에게 발송됩니다</p>
+        <p className="mt-1 text-xs text-gray-600">메일 알림은 구독 회원에게 발송됩니다</p>
       )}
       {status.saved ? (
         <p className="mt-2 text-xs font-medium text-blue-600">
           등록했습니다.{' '}
-          <Link href="/watchlist" className="underline">
+          <Link href="/watchlist" onClick={onLeave} className="underline">
             관심 종목 보기
           </Link>
         </p>
       ) : (
-        <Button size="sm" className="mt-2" onClick={onConfirm} disabled={status.saving}>
+        <Button size="sm" className="mt-2 min-h-11" onClick={onConfirm} disabled={status.saving}>
           {status.saving ? '저장 중…' : proposal.watchlistId !== null ? '목표가 변경' : '알림 등록'}
         </Button>
       )}

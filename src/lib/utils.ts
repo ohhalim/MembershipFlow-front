@@ -44,6 +44,10 @@ export function formatWon(amount: number): string {
   return `${amount.toLocaleString('ko-KR')}원`
 }
 
+export function formatAmount(amount: number): string {
+  return amount % 10_000 === 0 ? formatPrice(amount) : formatWon(amount)
+}
+
 export function discountedPrice(price: number, discountRate: number): number {
   return price - Math.floor((price * discountRate) / 100)
 }
@@ -65,6 +69,17 @@ export function formatPriceCompact(price: number): string {
   return `${Math.floor(price / 10_000).toLocaleString()}만`
 }
 
+export function formatPriceExact(price: number): string {
+  return formatPrice(price).replace(/원$/, '')
+}
+
+export function formatCollectedAt(isoDateTime: string): string | null {
+  const parts = isoDateTime.match(/^\d{4}-(\d{2})-(\d{2})T(\d{2}):/)
+  if (!parts) return null
+  const [month, day, hour] = parts.slice(1).map(Number)
+  return `${month}월 ${day}일 ${hour < 12 ? '오전' : '오후'} ${hour % 12 || 12}시 수집`
+}
+
 /**
  * 등락률을 기호 포함 문자열로 변환
  * @example formatChangeRate(2.5) → "▲ 2.5%"
@@ -81,17 +96,9 @@ export function formatChangeRate(rate: number): string {
  * 한국 주식 관례: 상승 = 빨강, 하락 = 파랑
  */
 export function changeRateColor(rate: number): string {
-  if (rate > 0) return 'text-red-500'
-  if (rate < 0) return 'text-blue-500'
-  return 'text-gray-400'
-}
-
-/**
- * 목표가 대비 현재가 차이 비율 계산
- * @example priceGap(230000000, 250000000) → -8 (목표가까지 -8%)
- */
-export function priceGap(targetPrice: number, currentPrice: number): number {
-  return Math.round(((targetPrice - currentPrice) / currentPrice) * 100)
+  if (rate > 0) return 'text-red-600'
+  if (rate < 0) return 'text-blue-600'
+  return 'text-gray-500'
 }
 
 const CATEGORY_LABEL: Record<string, string> = {

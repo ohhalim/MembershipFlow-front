@@ -26,6 +26,8 @@ describe('PricingPage', () => {
     expect(screen.getByText('연간 구독')).toBeInTheDocument()
     expect(screen.getByText('1만원')).toBeInTheDocument()
     expect(screen.getByText('9만원')).toBeInTheDocument()
+    expect(screen.getByText('월 7,500원, 1년에 3만원 절약')).toBeInTheDocument()
+    expect(screen.queryByText(/바로 알|즉시 알림/)).not.toBeInTheDocument()
     expect(screen.getByText(/카드 인증 완료 후 선택한 플랜 금액이 최초 결제/)).toBeInTheDocument()
     expect(screen.getByText(/다음 결제일 전까지 언제든 해지/)).toBeInTheDocument()
     expect(screen.getByText(/Paddle이 판매·결제 주체/)).toBeInTheDocument()

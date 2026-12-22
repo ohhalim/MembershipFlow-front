@@ -8,6 +8,9 @@ import { formatPrice } from '@/lib/utils'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
 import { useAlertContext } from './AlertContext'
 import type { Alert } from '@/lib/types'
+import { CourseSummaryLine } from '@/components/course/CourseSummaryLine'
+import { RetryNotice } from '@/components/ui/RetryNotice'
+import { SUBSCRIPTION_CHECK_FAILED, subscriptionCheckFailed } from '@/lib/subscriptionStatus'
 import { useAuth } from '@/lib/auth'
 import { useMySubscription } from '@/lib/hooks/useSubscription'
 import { useAccessGate } from '@/components/layout/AccessGate'
@@ -18,35 +21,49 @@ interface NotificationBellProps {
 }
 
 export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps) {
-  const { alerts, unreadCount, markRead } = useAlertContext()
+  const { alerts, unreadCount, markRead, isLoading: alertsLoading, error: alertsError, retry: retryAlerts } = useAlertContext()
   const { authStatus, isAuthenticated } = useAuth()
-  const { data: subscription, isLoading: subscriptionLoading } = useMySubscription(
-    authStatus === 'authenticated',
-  )
+  const {
+    data: subscription,
+    isLoading: subscriptionLoading,
+    error: subscriptionError,
+    mutate: retrySubscription,
+  } = useMySubscription(authStatus === 'authenticated')
+  const subscriptionUnknown = subscriptionCheckFailed(subscription, subscriptionError)
   const { showAccessNotice } = useAccessGate()
   const router = useRouter()
   const [open, setOpen] = useState(false)
 
   async function handleSelect(alert: Alert) {
     setOpen(false)
-    if (alert.readAt == null) {
-      await markRead(alert.id)
+    try {
+      if (alert.readAt == null) await markRead(alert.id)
+    } catch (error) {
+      console.error('알림 읽음 처리에 실패했습니다', error)
+    } finally {
+      router.push(`/courses/${alert.courseId}`)
     }
-    router.push(`/courses/${alert.courseId}`)
   }
 
   function handleOpen() {
     if (authStatus === 'checking') return
     if (authStatus === 'unavailable' || !isAuthenticated) {
-      showAccessNotice('login')
+      showAccessNotice(authStatus === 'unavailable' ? 'loginUnknown' : 'login')
       return
     }
     if (subscriptionLoading) return
-    if (!subscription?.serviceActive) {
+    if (!subscriptionUnknown && !subscription?.serviceActive) {
       showAccessNotice('subscription')
       return
     }
     setOpen((prev) => !prev)
+  }
+
+  async function handleRetrySubscription() {
+    const latest = await retrySubscription()
+    if (latest === undefined || latest?.serviceActive) return
+    setOpen(false)
+    showAccessNotice('subscription')
   }
 
   return (
@@ -59,13 +76,13 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
           'transition-colors',
           variant === 'sidenav'
             ? 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-800'
-            : 'w-full flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium text-gray-400 hover:text-gray-600',
+            : 'w-full flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium text-gray-500 hover:text-gray-700',
         )}
       >
         <span className="relative inline-flex">
           <Bell size={variant === 'sidenav' ? 18 : 22} />
           {unreadCount > 0 && (
-            <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center">
+            <span className="absolute -top-1.5 -right-2 min-w-4.5 h-4.5 px-1 rounded-full bg-red-600 text-white text-xs font-semibold flex items-center justify-center">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
@@ -85,8 +102,14 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
             <div className="px-4 py-3 border-b border-gray-50">
               <p className="text-sm font-bold text-gray-900">알림</p>
             </div>
-            {alerts.length === 0 ? (
-              <p className="px-4 py-8 text-center text-xs text-gray-400">알림이 없습니다</p>
+            {subscriptionLoading || alertsLoading ? (
+              <p className="px-4 py-8 text-center text-xs text-gray-500">불러오는 중입니다</p>
+            ) : subscriptionUnknown ? (
+              <RetryNotice title={SUBSCRIPTION_CHECK_FAILED} onRetry={handleRetrySubscription} className="py-6" />
+            ) : alertsError ? (
+              <RetryNotice title="알림을 불러오지 못했습니다" onRetry={retryAlerts} className="py-6" />
+            ) : alerts.length === 0 ? (
+              <p className="px-4 py-8 text-center text-xs text-gray-500">알림이 없습니다</p>
             ) : (
               <ul>
                 {alerts.map((alert) => (
@@ -104,6 +127,7 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
                           {courseDisplayTitle(alert.courseName)}
                         </span>
                       </span>
+                      <CourseSummaryLine name={alert.courseName} />
                       <span className="text-xs text-gray-500">
                         목표가 도달 · {formatPrice(alert.triggeredPrice)}
                       </span>

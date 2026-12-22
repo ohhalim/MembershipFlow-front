@@ -16,6 +16,7 @@ jest.mock('@/lib/hooks/useCourses', () => ({
 
 describe('RankingPage', () => {
   beforeEach(() => {
+    window.history.replaceState(null, '', '/ranking')
     mockUseRankingInfinite.mockReturnValue({
       items: mockRanking,
       isLoading: false,
@@ -30,6 +31,20 @@ describe('RankingPage', () => {
     render(<RankingPage />)
     expect(screen.getByText('서울 CC')).toBeInTheDocument()
     expect(screen.getByText('제주 CC')).toBeInTheDocument()
+  })
+
+  it('같은 골프장의 다른 상품을 구분할 수 있게 상품 정보를 표시한다', () => {
+    mockUseRankingInfinite.mockReturnValue({
+      items: [
+        { ...mockRanking[0], courseName: '오펠(14,000)', region: null, membershipType: 'REGULAR' },
+        { ...mockRanking[1], courseName: '오펠프리미엄(19000)', region: null, membershipType: 'PREFERRED' },
+      ],
+      isLoading: false, isLoadingMore: false, hasMore: false, loadMore: jest.fn(), total: 2,
+    })
+    render(<RankingPage />)
+    expect(screen.getAllByText('오펠')).toHaveLength(2)
+    expect(screen.getByText('일반, 분양가 1.4억')).toBeInTheDocument()
+    expect(screen.getByText('우대, 프리미엄, 분양가 1.9억')).toBeInTheDocument()
   })
 
   it('상승/하락 탭을 렌더링한다', () => {
@@ -58,7 +73,32 @@ describe('RankingPage', () => {
     render(<RankingPage />)
     const sevenDayBtn = screen.getByRole('button', { name: '7일' })
     fireEvent.click(sevenDayBtn)
-    expect(sevenDayBtn).toHaveClass('bg-gray-800')
+    expect(sevenDayBtn).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('고른 구분과 기간을 주소에 남기고 다시 열면 복원한다', () => {
+    const { unmount } = render(<RankingPage />)
+    fireEvent.click(screen.getByRole('button', { name: /하락/ }))
+    fireEvent.click(screen.getByRole('button', { name: '30일' }))
+    expect(window.location.search).toBe('?type=fall&period=30')
+    unmount()
+
+    render(<RankingPage />)
+    expect(mockUseRankingInfinite).toHaveBeenLastCalledWith('fall', 30)
+    expect(screen.getByRole('button', { name: '30일' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('요청이 실패하면 데이터 없음 대신 오류와 재시도를 표시한다', () => {
+    const retry = jest.fn()
+    mockUseRankingInfinite.mockReturnValue({
+      items: [], isLoading: false, isLoadingMore: false, hasMore: false,
+      loadMore: jest.fn(), error: new Error('500'), retry, total: 0,
+    })
+    render(<RankingPage />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('시세를 불러오지 못했습니다')
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
+    expect(retry).toHaveBeenCalled()
   })
 
   it('로딩 중 스켈레톤을 표시한다', () => {
