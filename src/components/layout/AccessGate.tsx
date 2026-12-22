@@ -76,7 +76,7 @@ export function AccessGateProvider({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setNotice(null)}
               aria-label="안내 닫기"
-              className="shrink-0 p-0.5 text-gray-300 hover:text-gray-500"
+              className="-my-3 -mr-3 inline-flex h-11 w-11 shrink-0 items-center justify-center text-gray-500 hover:text-gray-700"
             >
               <X size={14} />
             </button>

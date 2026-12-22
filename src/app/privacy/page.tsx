@@ -40,9 +40,9 @@ const SECTIONS = [
 export default function PrivacyPage() {
   return (
     <div className="max-w-2xl mx-auto px-6 py-10">
-      <Link href="/" className="text-sm text-blue-500 hover:underline">← 돌아가기</Link>
+      <Link href="/" className="text-sm text-blue-600 hover:underline">← 돌아가기</Link>
       <h1 className="text-2xl font-bold text-gray-900 mt-4 mb-2">개인정보처리방침</h1>
-      <p className="text-xs text-gray-400 mb-8">시행일: 2026년 8월 24일</p>
+      <p className="text-xs text-gray-500 mb-8">시행일: 2026년 8월 24일</p>
 
       <div className="space-y-6">
         {SECTIONS.map(({ title, body }) => (
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
       </div>
 
       <div className="mt-8 text-sm">
-        <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noreferrer" className="text-blue-500 hover:underline">Paddle Privacy Notice</a>
+        <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Paddle Privacy Notice</a>
       </div>
     </div>
   )

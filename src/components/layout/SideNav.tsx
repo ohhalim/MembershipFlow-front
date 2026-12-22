@@ -22,7 +22,7 @@ export function SideNav() {
       <div className="px-3 mb-8">
         <Link href="/home" className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
           <p className="text-base font-bold text-gray-900">MembershipFlow</p>
-          <p className="text-xs text-gray-400 mt-0.5">거래소별 시세 비교</p>
+          <p className="text-xs text-gray-500 mt-0.5">거래소별 시세 비교</p>
         </Link>
       </div>
 
@@ -87,10 +87,10 @@ export function SideNav() {
         <NotificationBell variant="sidenav" />
       </nav>
 
-      <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 px-3 text-[11px] text-gray-400">
-        <Link href="/terms" className="hover:text-gray-600">이용약관</Link>
-        <Link href="/refund" className="hover:text-gray-600">환불정책</Link>
-        <Link href="/privacy" className="hover:text-gray-600">개인정보처리방침</Link>
+      <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 px-3 text-xs text-gray-500">
+        <Link href="/terms" className="hover:text-gray-700">이용약관</Link>
+        <Link href="/refund" className="hover:text-gray-700">환불정책</Link>
+        <Link href="/privacy" className="hover:text-gray-700">개인정보처리방침</Link>
       </div>
     </div>
   )

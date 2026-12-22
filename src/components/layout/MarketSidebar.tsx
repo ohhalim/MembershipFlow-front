@@ -33,7 +33,7 @@ function useTopMovers(type: 'rise' | 'fall') {
 function MoverList({ items, type }: { items: RankingItem[]; type: 'rise' | 'fall' }) {
   const isRise = type === 'rise'
   if (items.length === 0) {
-    return <p className="text-[11px] text-gray-400 px-2 py-3">변동 데이터 없음</p>
+    return <p className="text-xs text-gray-500 px-2 py-3">변동 데이터 없음</p>
   }
   return (
     <ul className="space-y-1">
@@ -49,7 +49,7 @@ function MoverList({ items, type }: { items: RankingItem[]; type: 'rise' | 'fall
             </div>
             <div className="text-right ml-2 flex-shrink-0">
               <p className="text-xs font-bold text-gray-800">{formatPriceCompact(item.latestPrice)}</p>
-              <p className={cn('text-[11px] font-semibold', isRise ? 'text-red-500' : 'text-blue-500')}>
+              <p className={cn('text-xs font-semibold', isRise ? 'text-red-600' : 'text-blue-600')}>
                 {formatChangeRate(item.changeRate)}
               </p>
             </div>
@@ -78,13 +78,13 @@ function ComparisonList({ items }: { items: SourceComparisonItem[] }) {
                 <p className="text-xs font-semibold text-gray-800 truncate">{courseDisplayTitle(item.name)}</p>
                 <CourseSummaryLine name={item.name} region={item.region} />
               </div>
-              <div className="text-right ml-2 flex-shrink-0 max-w-[130px]">
-                <p className="text-[11px] font-bold text-blue-600 truncate">
+              <div className="text-right ml-2 flex-shrink-0 max-w-[140px]">
+                <p className="text-xs font-bold text-blue-600">
                   최저 {lowest?.sourceName} {formatPriceCompact(item.minPrice)}
                 </p>
-                <p className="text-[10px] text-gray-400 truncate">
-                  최고 {highest?.sourceName} · {item.diffRate.toFixed(1)}% 차이
-                  {extraCount > 0 && ` +${extraCount}`}
+                <p className="text-xs text-gray-500">
+                  최고 {highest?.sourceName} · {item.diffRate.toFixed(1)}%{'\u00a0차이'}
+                  {extraCount > 0 && `\u00a0+${extraCount}`}
                 </p>
               </div>
             </Link>
@@ -107,7 +107,7 @@ export function MarketSidebar() {
         <div className="flex items-center gap-1.5 mb-3">
           <TrendingUp size={15} className="text-red-500" />
           <h3 className="text-sm font-bold text-gray-800">급상승 TOP5</h3>
-          <span className="text-[11px] text-gray-400 ml-1">7일</span>
+          <span className="text-xs text-gray-500 ml-1">7일</span>
         </div>
         {riseLoading ? (
           <div className="space-y-2">
@@ -135,7 +135,7 @@ export function MarketSidebar() {
         <div className="flex items-center gap-1.5 mb-3">
           <TrendingDown size={15} className="text-blue-500" />
           <h3 className="text-sm font-bold text-gray-800">급하락 TOP5</h3>
-          <span className="text-[11px] text-gray-400 ml-1">7일</span>
+          <span className="text-xs text-gray-500 ml-1">7일</span>
         </div>
         {fallLoading ? (
           <div className="space-y-2">
@@ -163,7 +163,7 @@ export function MarketSidebar() {
         <div className="flex items-center gap-1.5 mb-3">
           <ArrowLeftRight size={15} className="text-purple-500" />
           <h3 className="text-sm font-bold text-gray-800">거래소 간 가격 차이</h3>
-          <span className="text-[11px] text-gray-400 ml-1">TOP5</span>
+          <span className="text-xs text-gray-500 ml-1">TOP5</span>
         </div>
         {compLoading ? (
           <div className="space-y-2">
@@ -189,7 +189,7 @@ export function MarketSidebar() {
       {/* 랭킹 전체 보기 */}
       <Link
         href="/ranking"
-        className="flex items-center justify-center py-2 text-xs text-blue-500 font-medium hover:underline"
+        className="flex min-h-11 items-center justify-center text-xs text-blue-600 font-medium hover:underline"
       >
         전체 랭킹 보기 →
       </Link>

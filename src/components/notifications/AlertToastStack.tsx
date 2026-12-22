@@ -36,7 +36,7 @@ export function AlertToastStack({ toasts, onDismiss }: AlertToastStackProps) {
             type="button"
             onClick={() => onDismiss(id)}
             aria-label="알림 닫기"
-            className="p-0.5 text-gray-300 hover:text-gray-500 shrink-0"
+            className="-my-3 -mr-3 inline-flex h-11 w-11 shrink-0 items-center justify-center text-gray-500 hover:text-gray-700"
           >
             <X size={14} />
           </button>

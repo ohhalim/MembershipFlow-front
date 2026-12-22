@@ -26,7 +26,7 @@ describe('CourseCard', () => {
   it('메타 라벨과 값의 크기·간격을 구분한다', () => {
     render(<CourseCard course={mockCourse} />)
 
-    expect(screen.getByText('지역')).toHaveClass('text-[10px]')
+    expect(screen.getByText('지역')).toHaveClass('text-xs')
     expect(screen.getByText('경기')).toHaveClass('text-xs')
     expect(screen.getByText('지역').parentElement).toHaveClass('gap-2.5')
     expect(screen.getByText('구분').parentElement).toHaveClass('gap-2.5')

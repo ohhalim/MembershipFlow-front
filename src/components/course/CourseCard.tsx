@@ -53,7 +53,7 @@ export function CourseCard({ course }: CourseCardProps) {
           <div className="mt-2.5 flex flex-wrap gap-2 text-gray-600">
             {region && (
               <span className="inline-flex items-baseline gap-2.5 whitespace-nowrap rounded-lg bg-gray-100 px-2.5 py-1.5">
-                <span className="text-[10px] font-medium tracking-wide text-gray-400">지역</span>
+                <span className="text-xs font-medium text-gray-600">지역</span>
                 <strong className="text-xs font-bold text-gray-800">{region}</strong>
               </span>
             )}
@@ -62,7 +62,7 @@ export function CourseCard({ course }: CourseCardProps) {
                 key={value}
                 className="inline-flex items-baseline gap-2.5 whitespace-nowrap rounded-lg bg-gray-100 px-2.5 py-1.5"
               >
-                <span className="text-[10px] font-medium tracking-wide text-gray-400">
+                <span className="text-xs font-medium text-gray-600">
                   {value.startsWith('분양가 ') ? '분양가' : '구분'}
                 </span>
                 <strong className="text-xs font-bold text-gray-800">
@@ -84,7 +84,7 @@ export function CourseCard({ course }: CourseCardProps) {
           <p className="text-sm text-gray-500">시세 없음</p>
         ) : (
           <>
-            <p className={cn('text-[10px] font-semibold', hasComparison ? 'text-blue-600' : 'text-gray-500')}>
+            <p className={cn('text-xs font-semibold', hasComparison ? 'text-blue-600' : 'text-gray-500')}>
               {hasComparison ? `${sortedSourcePrices.length}개 거래소 중 최저가` : '확인 시세'}
             </p>
             <p className="mt-1 truncate text-xs font-semibold text-gray-700">
@@ -100,19 +100,19 @@ export function CourseCard({ course }: CourseCardProps) {
       <div className="col-span-3 min-w-0 lg:col-span-1" aria-label="거래소별 가격 비교">
         {hasComparison ? (
           <>
-            <p className="text-[10px] font-semibold text-gray-400">다른 거래소</p>
+            <p className="text-xs font-semibold text-gray-500">다른 거래소</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {otherSources.map((sourcePrice) => (
                 <span
                   key={sourcePrice.source}
-                  className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-[11px] text-gray-600"
+                  className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-600"
                 >
                   <strong className="font-semibold text-gray-800">{sourcePrice.source}</strong>{' '}
                   <span className="tabular-nums">{formatPriceExact(sourcePrice.price)}</span>
                 </span>
               ))}
             </div>
-            <p className="mt-2 text-[11px] text-gray-500">
+            <p className="mt-2 text-xs text-gray-500">
               최대 가격 차이{' '}
               <strong className="font-bold text-blue-600">
                 {priceDifference === 0 ? '동일 시세' : formatPrice(priceDifference ?? 0)}

@@ -8,6 +8,7 @@ import { CourseCard } from '@/components/course/CourseCard'
 import { MarketSummaryStrip } from '@/components/course/MarketSummaryStrip'
 import { AttendancePopup } from '@/components/attendance/AttendancePopup'
 import { RetryNotice } from '@/components/ui/RetryNotice'
+import { ChoiceButton } from '@/components/ui/ChoiceButton'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/cn'
 import { useCourseList } from '@/lib/hooks/useCourses'
@@ -145,33 +146,35 @@ export default function HomePage() {
 
       {/* 검색 */}
       <div className="px-4 pt-3 pb-2">
-        <div className="flex items-center gap-2 bg-gray-100 rounded-xl px-3 py-2.5">
-          <Search size={16} className="text-gray-400 flex-shrink-0" />
+        <div className="flex items-center gap-2 bg-gray-100 rounded-xl px-3 focus-within:ring-2 focus-within:ring-blue-500">
+          <Search size={16} aria-hidden="true" className="text-gray-500 flex-shrink-0" />
           <input
             type="text"
             placeholder="골프장 이름 검색"
+            aria-label="골프장 이름 검색"
             value={keyword}
             onChange={(e) => setTypedKeyword(e.target.value)}
-            className="flex-1 bg-transparent text-sm text-gray-900 placeholder-gray-400 outline-none"
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-gray-900 placeholder-gray-500 outline-none"
           />
         </div>
       </div>
 
       {/* 구분 필터 칩 */}
-      <div className="flex flex-wrap gap-2 px-4 pt-1 pb-3">
+      <div className="flex flex-wrap gap-x-1.5 px-4 pb-2">
         {MEMBERSHIP_TYPES.map(({ label, value }) => (
-          <button
+          <ChoiceButton
             key={value}
-            onClick={() => replaceUrlParams({ type: value })}
-            className={cn(
-              'px-3 py-1 rounded-full text-xs font-medium border transition-colors',
+            selected={membershipType === value}
+            onSelect={() => replaceUrlParams({ type: value })}
+            pillClassName={cn(
+              'rounded-full border',
               membershipType === value
                 ? 'bg-blue-500 text-white border-blue-500'
-                : 'bg-white text-gray-500 border-gray-200',
+                : 'bg-white text-gray-600 border-gray-200',
             )}
           >
             {label}
-          </button>
+          </ChoiceButton>
         ))}
       </div>
 
@@ -201,7 +204,7 @@ export default function HomePage() {
           </select>
         </div>
 
-        <div className="hidden grid-cols-[minmax(180px,0.9fr)_minmax(210px,0.9fr)_minmax(300px,1.4fr)_16px] gap-6 border-y border-gray-100 bg-gray-50 px-6 py-2.5 text-[11px] font-semibold text-gray-500 lg:grid">
+        <div className="hidden grid-cols-[minmax(180px,0.9fr)_minmax(210px,0.9fr)_minmax(300px,1.4fr)_16px] gap-6 border-y border-gray-100 bg-gray-50 px-6 py-2.5 text-xs font-semibold text-gray-500 lg:grid">
           <span>회원권</span>
           <span>가장 낮은 거래소</span>
           <span>거래소별 가격 비교</span>

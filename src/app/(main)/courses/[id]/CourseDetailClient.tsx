@@ -12,6 +12,7 @@ import { Header } from '@/components/layout/Header'
 import { Badge } from '@/components/ui/Badge'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { RetryNotice } from '@/components/ui/RetryNotice'
+import { ChoiceButton } from '@/components/ui/ChoiceButton'
 import { isNotFound, useCourseDetail, usePriceHistory } from '@/lib/hooks/useCourses'
 import { useWatchlist } from '@/lib/hooks/useWatchlist'
 import { formatPrice, formatPriceCompact, formatChangeRate, changeRateColor, formatCategory, formatCollectedAt, formatStaleness, isStale } from '@/lib/utils'
@@ -99,7 +100,7 @@ export function CourseDetailClient() {
   }
 
   const backButton = (
-    <button onClick={handleBack} aria-label="뒤로 가기" className="p-1 -ml-1">
+    <button onClick={handleBack} aria-label="뒤로 가기" className="-my-2 -ml-3 inline-flex h-11 w-11 items-center justify-center">
       <ChevronLeft size={22} className="text-gray-700" />
     </button>
   )
@@ -140,11 +141,11 @@ export function CourseDetailClient() {
             onClick={handleToggleWatchlist}
             disabled={heartLoading || authLoading}
             aria-label={isWatched ? '관심 종목에서 삭제' : '관심 종목에 추가'}
-            className="p-1"
+            className="-my-2 -mr-3 inline-flex h-11 w-11 items-center justify-center"
           >
             <Heart
               size={20}
-              className={cn(isWatched ? 'fill-red-400 text-red-400' : 'text-gray-400')}
+              className={cn(isWatched ? 'fill-red-500 text-red-500' : 'text-gray-500')}
             />
           </button>
         }
@@ -181,7 +182,7 @@ export function CourseDetailClient() {
           </div>
         ) : course ? (
           <div className="mb-6">
-            <p className="text-xs text-gray-400 mb-1">
+            <p className="text-xs text-gray-500 mb-1">
               {[course.region, formatCategory(course.category), ...courseDisplayMeta(course.name, null, course.membershipType)]
                 .filter(Boolean).join(' · ')}
             </p>
@@ -215,20 +216,19 @@ export function CourseDetailClient() {
         ) : null}
 
         {/* 기간 선택 */}
-        <div className="flex gap-1 mb-3">
+        <div className="flex gap-1 mb-2">
           {PERIODS.map(({ label, value }) => (
-            <button
+            <ChoiceButton
               key={value}
-              onClick={() => setPeriod(value)}
-              className={cn(
-                'px-3 py-1 rounded-lg text-xs font-medium transition-colors',
-                period === value
-                  ? 'bg-blue-500 text-white'
-                  : 'text-gray-400 hover:text-gray-600',
+              selected={period === value}
+              onSelect={() => setPeriod(value)}
+              pillClassName={cn(
+                'rounded-lg',
+                period === value ? 'bg-blue-500 text-white' : 'text-gray-600 group-hover:text-gray-900',
               )}
             >
               {label}
-            </button>
+            </ChoiceButton>
           ))}
         </div>
 
@@ -251,13 +251,13 @@ export function CourseDetailClient() {
               <button
                 type="button"
                 onClick={() => retryPriceHistory()}
-                className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700"
+                className="min-h-11 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700"
               >
                 다시 시도
               </button>
             </div>
           ) : !history?.length ? (
-            <div className="flex h-full items-center justify-center text-sm text-gray-400">
+            <div className="flex h-full items-center justify-center text-sm text-gray-500">
               선택한 기간의 시세 데이터가 없습니다.
             </div>
           ) : (
@@ -315,10 +315,10 @@ export function CourseDetailClient() {
                         <div className="flex items-center gap-1.5">
                           <span className="text-sm text-gray-700 truncate">{source.sourceName}</span>
                           {source.isLowest && (
-                            <Badge variant="blue" className="text-[10px] py-0">최저</Badge>
+                            <Badge variant="blue">최저</Badge>
                           )}
                         </div>
-                        <p className={cn('text-[11px]', stale ? 'text-amber-600' : 'text-gray-400')}>
+                        <p className={cn('text-xs', stale ? 'text-amber-700' : 'text-gray-500')}>
                           {stale && '⚠ '}{formatStaleness(source.updatedAt)}
                         </p>
                       </div>
@@ -403,7 +403,7 @@ function CourseInfoSections({ info }: { info: CourseInfo }) {
             {(info.greenFees?.length ?? 0) > 0 && (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-xs text-gray-400">
+                  <tr className="text-xs text-gray-500">
                     <th className="text-left font-medium pb-2">구분</th>
                     <th className="text-right font-medium pb-2">주중</th>
                     <th className="text-right font-medium pb-2">주말</th>
@@ -488,8 +488,10 @@ function ExpandableText({ text }: { text: string }) {
       </p>
       {collapsible && (
         <button
+          type="button"
+          aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
-          className="mt-1.5 text-xs font-medium text-gray-400 hover:text-gray-600"
+          className="-mb-2 inline-flex min-h-11 items-center text-sm font-medium text-gray-600 hover:text-gray-900"
         >
           {expanded ? '접기' : '더보기'}
         </button>

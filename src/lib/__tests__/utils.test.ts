@@ -1,4 +1,4 @@
-import { formatPrice, formatPriceCompact, formatPriceExact, formatCollectedAt, formatChangeRate, changeRateColor, formatMembershipType, daysSince, isStale, formatStaleness, formatWon, discountedPrice } from '../utils'
+import { formatPrice, formatPriceCompact, formatPriceExact, formatCollectedAt, formatChangeRate, changeRateColor, formatMembershipType, daysSince, isStale, formatStaleness, formatWon, formatAmount, discountedPrice } from '../utils'
 
 function daysAgoIso(days: number): string {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
@@ -89,13 +89,13 @@ describe('formatChangeRate', () => {
 
 describe('changeRateColor', () => {
   it('양수는 빨강', () => {
-    expect(changeRateColor(1)).toBe('text-red-500')
+    expect(changeRateColor(1)).toBe('text-red-600')
   })
   it('음수는 파랑', () => {
-    expect(changeRateColor(-1)).toBe('text-blue-500')
+    expect(changeRateColor(-1)).toBe('text-blue-600')
   })
   it('0은 회색', () => {
-    expect(changeRateColor(0)).toBe('text-gray-400')
+    expect(changeRateColor(0)).toBe('text-gray-500')
   })
 })
 
@@ -135,5 +135,16 @@ describe('formatWon / discountedPrice', () => {
     expect(discountedPrice(10000, 10)).toBe(9000)
     expect(discountedPrice(90000, 10)).toBe(81000)
     expect(discountedPrice(9999, 10)).toBe(9000)
+  })
+})
+
+describe('formatAmount', () => {
+  it.each([
+    [1_045_000_000, '10억 4,500만원'],
+    [30_000, '3만원'],
+    [7_500, '7,500원'],
+    [1_045_001_000, '1,045,001,000원'],
+  ])('%d원을 금액이 바뀌지 않게 %s으로 표시한다', (amount, expected) => {
+    expect(formatAmount(amount)).toBe(expected)
   })
 })
