@@ -13,10 +13,10 @@ import { useWatchlist } from '@/lib/hooks/useWatchlist'
 import { formatAmount, formatPriceExact } from '@/lib/utils'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
 import { CourseSummaryLine } from '@/components/course/CourseSummaryLine'
-import { AccessRequirementState } from '@/components/layout/AccessGate'
 import { useMySubscription } from '@/lib/hooks/useSubscription'
 import { RetryNotice } from '@/components/ui/RetryNotice'
-import { SUBSCRIPTION_CHECK_FAILED, subscriptionCheckFailed } from '@/lib/subscriptionStatus'
+
+const FREE_WATCHLIST_LIMIT = 5
 
 function parseWon(value: string): number | null {
   const digits = value.replaceAll(',', '').trim()
@@ -39,11 +39,10 @@ export default function WatchlistPage() {
     data: subscription,
     isLoading: subscriptionLoading,
     error: subscriptionError,
-    mutate: retrySubscription,
   } = useMySubscription(authStatus === 'authenticated')
-  const hasSubscription = subscription?.serviceActive === true
+  const freeMember = !subscriptionLoading && !subscriptionError && !subscription?.serviceActive
   const { data: items, isLoading, error: itemsError, mutate: retryItems, update, remove } = useWatchlist(
-    authStatus === 'authenticated' && !subscriptionLoading && hasSubscription,
+    authStatus === 'authenticated',
   )
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const [savingId, setSavingId] = useState<number | null>(null)
@@ -59,21 +58,6 @@ export default function WatchlistPage() {
     return <p className="px-4 py-8 text-center text-sm text-gray-500">로그인 상태를 확인할 수 없어요. 잠시 후 다시 시도해주세요.</p>
   }
   if (!isAuthenticated) return null
-  if (subscriptionLoading) return <p className="px-4 py-12 text-center text-sm text-gray-500">구독 상태를 확인하고 있어요.</p>
-  if (subscriptionCheckFailed(subscription, subscriptionError)) {
-    return (
-      <>
-        <Header title="관심 종목" />
-        <RetryNotice
-          title={SUBSCRIPTION_CHECK_FAILED}
-          description="잠시 뒤 다시 시도해 주세요."
-          onRetry={() => retrySubscription()}
-          className="py-24"
-        />
-      </>
-    )
-  }
-  if (!hasSubscription) return <AccessRequirementState requirement="subscription" />
 
   async function handleToggleAlert(id: number, current: boolean, targetPrice: number | null) {
     if (!current && targetPrice == null) {
@@ -136,6 +120,16 @@ export default function WatchlistPage() {
       />
 
       <div className="px-4 pt-2">
+        {freeMember && (
+          <div className="mb-3 flex items-center gap-3 rounded-xl bg-blue-50 px-3 py-2.5">
+            <p className="min-w-0 flex-1 text-xs leading-relaxed text-gray-700">
+              무료 회원은 {FREE_WATCHLIST_LIMIT}개까지 저장할 수 있습니다. 목표가 알림은 구독 회원에게 발송됩니다.
+            </p>
+            <Link href="/my/subscription" className="inline-flex min-h-11 shrink-0 items-center text-xs font-semibold text-blue-600">
+              구독하기
+            </Link>
+          </div>
+        )}
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
