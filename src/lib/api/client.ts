@@ -90,7 +90,8 @@ async function request<T>(
   }
 
   if (res.status === 204) return undefined as T
-  const data: unknown = await res.json()
+  const text = await res.text()
+  const data: unknown = text ? JSON.parse(text) : null
   return schema ? parseApiResponse(data, schema, path) : data as T
 }
 

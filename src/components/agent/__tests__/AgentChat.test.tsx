@@ -1,11 +1,21 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { AGENT_EXAMPLES, AGENT_GREETING, AgentChat } from '../AgentChat'
+import { AGENT_EXAMPLES, AGENT_GREETING, AUTO_OPENED_KEY, AgentChat } from '../AgentChat'
 import { AgentError, type AgentChatResponse } from '@/lib/api/agent'
 import { ApiError } from '@/lib/api/client'
 
 const mockUseAuth = jest.fn()
 jest.mock('@/lib/auth', () => ({
   useAuth: () => mockUseAuth(),
+}))
+
+const mockPathname = jest.fn()
+jest.mock('next/navigation', () => ({
+  usePathname: () => mockPathname(),
+}))
+
+const mockParticipants = jest.fn()
+jest.mock('@/lib/hooks/useAttendance', () => ({
+  useTodayParticipants: (enabled: boolean) => ({ data: enabled ? mockParticipants() : undefined }),
 }))
 
 const mockAdd = jest.fn()
@@ -66,7 +76,10 @@ class FakeRecognition {
 
 beforeEach(() => {
   jest.clearAllMocks()
+  sessionStorage.clear()
   mockUseAuth.mockReturnValue({ isAuthenticated: true, isLoading: false })
+  mockPathname.mockReturnValue('/ranking')
+  mockParticipants.mockReturnValue({ count: 0, inPeriod: false })
 })
 
 afterEach(() => {
@@ -243,5 +256,58 @@ describe('AgentChat', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: '가격 알림 도우미 열기' })).toBeInTheDocument()
+  })
+
+  describe('홈 자동 열기', () => {
+    beforeEach(() => mockPathname.mockReturnValue('/home'))
+
+    it('홈에 들어오면 열고 입력창에는 포커스를 주지 않는다', () => {
+      render(<AgentChat />)
+
+      const dialog = screen.getByRole('dialog', { name: '가격 알림 도우미' })
+      expect(dialog).toHaveFocus()
+      expect(sessionStorage.getItem(AUTO_OPENED_KEY)).toBe('1')
+    })
+
+    it('닫으면 다시 저절로 열리지 않고 버튼으로는 열린다', () => {
+      const { rerender } = render(<AgentChat />)
+      fireEvent.click(screen.getByRole('button', { name: '닫기' }))
+      rerender(<AgentChat />)
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+      openChat()
+      expect(screen.getByRole('textbox', { name: '메시지' })).toHaveFocus()
+    })
+
+    it('같은 방문에서 이미 열렸으면 새로 고쳐도 열지 않는다', () => {
+      sessionStorage.setItem(AUTO_OPENED_KEY, '1')
+      render(<AgentChat />)
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['출석 이벤트 기간', { count: 3, inPeriod: true }],
+      ['이벤트 기간 확인 전', undefined],
+    ])('%s에는 열지 않는다', (_, participants) => {
+      mockParticipants.mockReturnValue(participants)
+      render(<AgentChat />)
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('다른 페이지로 들어왔다가 홈으로 오면 연다', () => {
+      mockPathname.mockReturnValue('/ranking')
+      const { rerender } = render(<AgentChat />)
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+      mockPathname.mockReturnValue('/home')
+      rerender(<AgentChat />)
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+    })
+
+    it('비로그인 사용자에게는 열지 않는다', () => {
+      mockUseAuth.mockReturnValue({ isAuthenticated: false, isLoading: false })
+      render(<AgentChat />)
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
   })
 })
