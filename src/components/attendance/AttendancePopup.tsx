@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSWRConfig } from 'swr'
 import { Check, Gift, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -9,27 +9,29 @@ import { useAuth } from '@/lib/auth'
 import { ApiError } from '@/lib/api/client'
 import { ATTENDANCE_STATUS_KEY, PARTICIPANT_COUNT_KEY, attendanceApi } from '@/lib/api/attendance'
 import { useAttendanceStatus, useTodayParticipants } from '@/lib/hooks/useAttendance'
+import { useModalKeys } from '@/lib/hooks/useModalKeys'
 import { useMySubscription } from '@/lib/hooks/useSubscription'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
 const EVENT_DAYS = 7
 export const SHOWN_KEY = 'attendance-popup-shown'
+export const ANONYMOUS_SHOWN_KEY = 'attendance-popup-shown-anonymous'
 
 function todayKst(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date())
 }
 
-function shownToday(): boolean {
+function shownToday(key: string): boolean {
   try {
-    return localStorage.getItem(SHOWN_KEY) === todayKst()
+    return localStorage.getItem(key) === todayKst()
   } catch {
     return false
   }
 }
 
-function rememberShown() {
+function rememberShown(key: string) {
   try {
-    localStorage.setItem(SHOWN_KEY, todayKst())
+    localStorage.setItem(key, todayKst())
   } catch {
     // 저장이 막힌 브라우저에서는 다음 방문 때 다시 뜬다
   }
@@ -42,6 +44,8 @@ export function AttendancePopup() {
   const { data: status, mutate: mutateStatus } = useAttendanceStatus(isAuthenticated)
   const { mutate } = useSWRConfig()
 
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const shownKey = isAuthenticated ? SHOWN_KEY : ANONYMOUS_SHOWN_KEY
   const [phase, setPhase] = useState<'pending' | 'open' | 'closed'>('pending')
   const [submitting, setSubmitting] = useState(false)
   const [streakBroken, setStreakBroken] = useState(false)
@@ -56,29 +60,22 @@ export function AttendancePopup() {
   const nothingToDo = !!status && (status.attendedToday || status.couponLimitReached)
 
   if (phase === 'pending' && ready) {
-    setPhase(eligible && !nothingToDo && !shownToday() ? 'open' : 'closed')
+    setPhase(eligible && !nothingToDo && !shownToday(shownKey) ? 'open' : 'closed')
   }
   const open = phase === 'open'
 
   useEffect(() => {
-    if (open) rememberShown()
-  }, [open])
+    if (open) rememberShown(shownKey)
+  }, [open, shownKey])
 
   useEffect(() => {
-    if (!open) return
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key !== 'Escape') return
-      setPhase('closed')
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    if (open) dialogRef.current?.focus()
   }, [open])
 
-  if (!open || !participants) return null
+  const close = useCallback(() => setPhase('closed'), [])
+  useModalKeys(dialogRef, open, close)
 
-  function close() {
-    setPhase('closed')
-  }
+  if (!open || !participants) return null
 
   async function handleAttend() {
     if (submitting) return
@@ -109,16 +106,18 @@ export function AttendancePopup() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-6">
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="attendance-popup-title"
-        className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+        className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl outline-none"
       >
         <button
           type="button"
           onClick={close}
           aria-label="닫기"
-          className="absolute right-4 top-4 rounded-full p-1 text-gray-400 hover:bg-gray-100"
+          className="absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100"
         >
           <X size={18} />
         </button>
@@ -152,8 +151,8 @@ export function AttendancePopup() {
                     key={day}
                     aria-label={stamped ? `${day}일째 출석 완료` : `${day}일째`}
                     className={cn(
-                      'flex aspect-square items-center justify-center rounded-full border text-[11px] font-semibold',
-                      stamped ? 'border-blue-500 bg-blue-500 text-white' : 'border-gray-200 bg-gray-50 text-gray-400',
+                      'flex aspect-square items-center justify-center rounded-full border text-xs font-semibold',
+                      stamped ? 'border-blue-500 bg-blue-500 text-white' : 'border-gray-200 bg-gray-50 text-gray-600',
                       stamped && day === stampedDay && 'animate-[stamp_0.35s_ease-out]',
                     )}
                   >
@@ -168,7 +167,7 @@ export function AttendancePopup() {
                 아쉽게도 연속 기록이 끊겼어요. 오늘부터 다시 1일째예요
               </p>
             )}
-            {errorMessage && <p role="alert" className="mb-3 text-xs text-red-500">{errorMessage}</p>}
+            {errorMessage && <p role="alert" className="mb-3 text-xs text-red-600">{errorMessage}</p>}
 
             {!isAuthenticated ? (
               <Button fullWidth onClick={() => { window.location.href = `${API_URL}/oauth2/authorization/google` }}>

@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { SWRConfig } from 'swr'
-import { AttendancePopup, SHOWN_KEY } from '../AttendancePopup'
+import { ANONYMOUS_SHOWN_KEY, AttendancePopup, SHOWN_KEY } from '../AttendancePopup'
 import { ApiError } from '@/lib/api/client'
 import type { AttendanceStatus } from '@/lib/api/attendance'
 
@@ -97,6 +97,43 @@ describe('AttendancePopup', () => {
     renderPopup()
     await waitFor(() => expect(mockGetMyStatus).toHaveBeenCalledTimes(2))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('비로그인으로 본 날에도 로그인하면 출석할 수 있게 다시 띄운다', async () => {
+    mockUseAuth.mockReturnValue({ isAuthenticated: false, isLoading: false })
+    const { unmount } = renderPopup()
+    await screen.findByRole('dialog')
+    expect(localStorage.getItem(SHOWN_KEY)).toBeNull()
+    unmount()
+
+    loggedIn()
+    mockGetMyStatus.mockResolvedValue(status())
+    renderPopup()
+
+    expect(await screen.findByRole('button', { name: '출석하기' })).toBeInTheDocument()
+    expect(localStorage.getItem(SHOWN_KEY)).toBe(todayKst())
+  })
+
+  it('비로그인에게도 하루에 한 번만 띄운다', async () => {
+    mockUseAuth.mockReturnValue({ isAuthenticated: false, isLoading: false })
+    localStorage.setItem(ANONYMOUS_SHOWN_KEY, todayKst())
+    renderPopup()
+
+    await waitFor(() => expect(mockGetTodayParticipants).toHaveBeenCalled())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('열리면 팝업으로 포커스를 옮기고 Tab으로 밖에 나가지 않는다', async () => {
+    loggedIn()
+    mockGetMyStatus.mockResolvedValue(status())
+    renderPopup()
+
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveFocus()
+    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })
+    expect(screen.getByRole('button', { name: '출석하기' })).toHaveFocus()
+    fireEvent.keyDown(screen.getByRole('button', { name: '출석하기' }), { key: 'Tab' })
+    expect(screen.getByRole('button', { name: '닫기' })).toHaveFocus()
   })
 
   it('어제 띄웠으면 오늘 다시 띄운다', async () => {

@@ -6,13 +6,14 @@ import { Header } from '@/components/layout/Header'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useAuth } from '@/lib/auth'
 import { useSubscriptionPlans } from '@/lib/hooks/useSubscription'
+import { annualPlanSaving } from '@/lib/planSaving'
 import { rememberPostLoginPath } from '@/lib/postLoginRedirect'
 import { billingCycleUnit, formatPrice } from '@/lib/utils'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
 
 const BENEFITS = [
-  { Icon: Bell, label: '목표가 도달 즉시 알림' },
+  { Icon: Bell, label: '목표가 도달 알림' },
   { Icon: LineChart, label: '전체 기간 시세 차트' },
   { Icon: ShieldCheck, label: '관심 회원권 무제한 저장' },
 ] as const
@@ -33,7 +34,7 @@ export default function PricingPage() {
           <p className="text-xs font-semibold text-blue-600">MembershipFlow 유료 구독</p>
           <h1 className="mt-2 text-2xl font-extrabold text-gray-900">원하는 회원권 가격을 놓치지 마세요</h1>
           <p className="mt-2 text-sm leading-relaxed text-gray-600">
-            여러 거래소의 최저가를 비교하고 목표 가격에 도달하면 바로 알려드립니다.
+            매일 오전 7시에 시세를 확인하고 목표가 이하이면 알려드립니다.
           </p>
           <div className="mt-5 grid gap-2 text-left sm:grid-cols-3">
             {BENEFITS.map(({ Icon, label }) => (
@@ -61,24 +62,28 @@ export default function PricingPage() {
             </div>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
-              {plans?.map((plan) => (
-                <article key={plan.id} className="rounded-2xl border border-gray-200 bg-white p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-base font-bold text-gray-900">{plan.name}</h3>
-                      <p className="mt-1 text-xs leading-relaxed text-gray-500">{plan.description}</p>
+              {plans?.map((plan) => {
+                const saving = annualPlanSaving(plan, plans)
+                return (
+                  <article key={plan.id} className="rounded-2xl border border-gray-200 bg-white p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-base font-bold text-gray-900">{plan.name}</h3>
+                        <p className="mt-1 text-xs leading-relaxed text-gray-500">{plan.description}</p>
+                        {saving && <p className="mt-1 text-xs font-medium text-blue-600">{saving}</p>}
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <strong className="text-xl text-gray-900">{formatPrice(plan.price)}</strong>
+                        <p className="text-xs text-gray-500">/ {billingCycleUnit(plan.billingCycle)}</p>
+                      </div>
                     </div>
-                    <div className="shrink-0 text-right">
-                      <strong className="text-xl text-gray-900">{formatPrice(plan.price)}</strong>
-                      <p className="text-[11px] text-gray-400">/ {billingCycleUnit(plan.billingCycle)}</p>
+                    <div className="mt-4 flex items-center gap-1.5 text-xs text-gray-600">
+                      <Check size={14} className="text-blue-500" />
+                      결제 주기마다 동일 금액 자동 갱신
                     </div>
-                  </div>
-                  <div className="mt-4 flex items-center gap-1.5 text-xs text-gray-600">
-                    <Check size={14} className="text-blue-500" />
-                    결제 주기마다 동일 금액 자동 갱신
-                  </div>
-                </article>
-              ))}
+                  </article>
+                )
+              })}
             </div>
           )}
         </section>

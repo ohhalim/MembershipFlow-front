@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Toggle } from '@/components/ui/Toggle'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useWatchlist } from '@/lib/hooks/useWatchlist'
-import { formatPrice, formatPriceExact, formatWon } from '@/lib/utils'
+import { formatAmount, formatPriceExact } from '@/lib/utils'
 import { courseDisplayTitle } from '@/lib/courseDisplay'
 import { CourseSummaryLine } from '@/components/course/CourseSummaryLine'
 import { AccessRequirementState } from '@/components/layout/AccessGate'
@@ -23,10 +23,6 @@ function parseWon(value: string): number | null {
   if (!/^\d+$/.test(digits)) return null
   const amount = Number(digits)
   return Number.isSafeInteger(amount) && amount > 0 ? amount : null
-}
-
-function readableWon(amount: number): string {
-  return amount % 10_000 === 0 ? formatPrice(amount) : formatWon(amount)
 }
 
 export default function WatchlistPage() {
@@ -133,7 +129,7 @@ export default function WatchlistPage() {
       <Header
         title="관심 종목"
         right={
-          <Link href="/home" className="p-1">
+          <Link href="/home" aria-label="종목 추가" className="-my-2 -mr-2.5 inline-flex h-11 w-11 items-center justify-center">
             <Plus size={22} className="text-gray-700" />
           </Link>
         }
@@ -164,10 +160,10 @@ export default function WatchlistPage() {
             className="py-24"
           />
         ) : items?.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
+          <div className="flex flex-col items-center justify-center py-24 gap-3 text-gray-600">
             <Bell size={36} className="text-gray-200" />
             <p className="text-sm">관심 종목을 추가해보세요</p>
-            <Link href="/home" className="text-sm text-blue-500 font-medium">
+            <Link href="/home" className="inline-flex min-h-11 items-center text-sm text-blue-600 font-medium">
               종목 둘러보기 →
             </Link>
           </div>
@@ -178,6 +174,7 @@ export default function WatchlistPage() {
                 ? item.latestPrice - item.targetPrice
                 : null
               const draft = targetDrafts[item.id]
+              const title = courseDisplayTitle(item.courseName)
               const typedAmount = draft === undefined ? null : parseWon(draft)
 
               return (
@@ -188,7 +185,7 @@ export default function WatchlistPage() {
                   {/* 상단: 종목명 + 현재가 */}
                   <div className="flex items-start justify-between mb-2">
                     <Link href={`/courses/${item.courseId}`} className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-gray-900 truncate">{courseDisplayTitle(item.courseName)}</p>
+                      <p className="text-sm font-bold text-gray-900 truncate">{title}</p>
                       <CourseSummaryLine name={item.courseName} region={item.region} className="mt-0.5" />
                     </Link>
                     <div className="text-right ml-3">
@@ -205,18 +202,18 @@ export default function WatchlistPage() {
                       {item.targetPrice != null && (
                         <div className="text-right">
                           <p className="text-xs font-semibold text-gray-800">
-                            {readableWon(item.targetPrice)}
+                            {formatAmount(item.targetPrice)}
                           </p>
                           {remaining != null && (
                             remaining <= 0
                               ? <Badge variant="green" className="mt-1">목표가 도달</Badge>
-                              : <p className="mt-1 text-xs text-gray-600">목표가까지 {readableWon(remaining)} 남음</p>
+                              : <p className="mt-1 text-xs text-gray-600">목표가까지 {formatAmount(remaining)} 남음</p>
                           )}
                         </div>
                       )}
                     </div>
                     <form
-                      aria-label={`${courseDisplayTitle(item.courseName)} 목표가 설정`}
+                      aria-label={`${title} 목표가 설정`}
                       className="flex gap-2"
                       onSubmit={(event) => handleSaveTarget(event, item.id, item.alertYn)}
                     >
@@ -251,11 +248,11 @@ export default function WatchlistPage() {
                     </form>
                     {typedAmount !== null && (
                       <p id={`target-price-${item.id}-hint`} className="mt-1.5 text-xs text-gray-600">
-                        입력한 금액: {readableWon(typedAmount)}
+                        입력한 금액: {formatAmount(typedAmount)}
                       </p>
                     )}
                     {errors[item.id] && (
-                      <p role="alert" className="mt-1.5 text-xs text-red-500">{errors[item.id]}</p>
+                      <p role="alert" className="mt-1.5 text-xs text-red-600">{errors[item.id]}</p>
                     )}
                   </div>
 
@@ -265,6 +262,7 @@ export default function WatchlistPage() {
                       <Bell size={13} className="text-gray-400" />
                       <span className="text-xs text-gray-500">알림</span>
                       <Toggle
+                        label={`${title} 알림`}
                         checked={item.alertYn}
                         onChange={() => handleToggleAlert(item.id, item.alertYn, item.targetPrice)}
                       />
@@ -272,9 +270,10 @@ export default function WatchlistPage() {
                     <button
                       onClick={() => handleDelete(item.id)}
                       disabled={deletingId === item.id}
-                      className="p-1.5 rounded-lg hover:bg-red-50 disabled:opacity-40 transition-colors"
+                      aria-label={`${title} 삭제`}
+                      className="-my-2.5 -mr-3 inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-colors"
                     >
-                      <Trash2 size={15} className="text-gray-400 hover:text-red-400" />
+                      <Trash2 size={16} />
                     </button>
                   </div>
                 </div>

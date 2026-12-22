@@ -52,9 +52,9 @@ const SECTIONS = [
 export default function TermsPage() {
   return (
     <div className="max-w-2xl mx-auto px-6 py-10">
-      <Link href="/" className="text-sm text-blue-500 hover:underline">← 돌아가기</Link>
+      <Link href="/" className="text-sm text-blue-600 hover:underline">← 돌아가기</Link>
       <h1 className="text-2xl font-bold text-gray-900 mt-4 mb-2">이용약관</h1>
-      <p className="text-xs text-gray-400 mb-8">시행일: 2026년 8월 24일</p>
+      <p className="text-xs text-gray-500 mb-8">시행일: 2026년 8월 24일</p>
 
       <div className="space-y-6">
         {SECTIONS.map(({ title, body }) => (
@@ -66,9 +66,9 @@ export default function TermsPage() {
       </div>
 
       <div className="mt-8 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-        <Link href="/refund" className="text-blue-500 hover:underline">환불정책</Link>
-        <a href="https://www.paddle.com/legal/buyer-terms" target="_blank" rel="noreferrer" className="text-blue-500 hover:underline">Paddle Buyer Terms</a>
-        <a href="https://paddle.net" target="_blank" rel="noreferrer" className="text-blue-500 hover:underline">Paddle Buyer Support</a>
+        <Link href="/refund" className="text-blue-600 hover:underline">환불정책</Link>
+        <a href="https://www.paddle.com/legal/buyer-terms" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Paddle Buyer Terms</a>
+        <a href="https://paddle.net" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Paddle Buyer Support</a>
       </div>
     </div>
   )

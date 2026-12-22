@@ -20,30 +20,29 @@ export function MarketSummaryStrip() {
     <div className="flex items-center gap-3 px-4 py-2 text-xs text-gray-500 bg-gray-50 border-y border-gray-100">
       {hasSpread ? (
         <>
-          <span className="font-semibold text-blue-600">{EXCHANGE_COUNT}개 거래소 비교</span>
-          <span className="text-gray-300">|</span>
+          <span className="hidden sm:inline font-semibold text-blue-600">{EXCHANGE_COUNT}개 거래소 비교</span>
+          <span aria-hidden="true" className="hidden sm:inline text-gray-300">|</span>
           <span>
-            가격차 나는 종목{' '}
-            <b className="text-gray-800 font-semibold">{data.comparedCourses}</b>개
+            오늘 시세 갱신 <b className="text-gray-800 font-semibold">{data.updatedToday}</b>개
           </span>
-          <span className="hidden sm:inline text-gray-300">|</span>
-          <span className="hidden sm:inline text-gray-400">
-            오늘 업데이트 {data.updatedToday}
+          <span aria-hidden="true" className="text-gray-300">|</span>
+          <span>
+            2곳 이상 비교 <b className="text-gray-800 font-semibold">{data.comparedCourses}</b>개
           </span>
         </>
       ) : (
         <>
           <span className="font-semibold text-blue-600">{EXCHANGE_COUNT}개 거래소 비교 중</span>
-          <span className="text-gray-300">|</span>
+          <span aria-hidden="true" className="text-gray-300">|</span>
           <span>
-            오늘 업데이트 <b className="text-gray-800 font-semibold">{data.updatedToday}</b>
+            오늘 시세 갱신 <b className="text-gray-800 font-semibold">{data.updatedToday}</b>개
           </span>
-          <span className="text-gray-300">|</span>
+          <span aria-hidden="true" className="text-gray-300">|</span>
           <span>
-            상승 <b className="text-red-500 font-semibold">{data.risers}</b>
+            상승 <b className="text-red-600 font-semibold">{data.risers}</b>
           </span>
           <span>
-            하락 <b className="text-blue-500 font-semibold">{data.fallers}</b>
+            하락 <b className="text-blue-600 font-semibold">{data.fallers}</b>
           </span>
         </>
       )}

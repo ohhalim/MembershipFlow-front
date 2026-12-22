@@ -5,6 +5,7 @@ import { TrendingUp, TrendingDown } from 'lucide-react'
 import { Header } from '@/components/layout/Header'
 import { CourseSummaryLine } from '@/components/course/CourseSummaryLine'
 import { RetryNotice } from '@/components/ui/RetryNotice'
+import { ChoiceButton } from '@/components/ui/ChoiceButton'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/cn'
 import { useRankingInfinite } from '@/lib/hooks/useCourses'
@@ -36,18 +37,20 @@ export default function RankingPage() {
       <Header title="랭킹" />
 
       {/* 상승/하락 토글 */}
-      <div className="flex gap-2 px-4 pb-3">
+      <div className="flex gap-2 px-4 pb-1">
         {TYPES.map(({ label, value, Icon }) => (
           <button
             key={value}
+            type="button"
+            aria-pressed={type === value}
             onClick={() => replaceUrlParams({ type: value === 'rise' ? '' : value })}
             className={cn(
-              'flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-colors',
+              'flex min-h-11 items-center gap-1.5 px-4 rounded-xl text-sm font-medium transition-colors',
               type === value
                 ? value === 'rise'
-                  ? 'bg-red-50 text-red-500 border border-red-200'
-                  : 'bg-blue-50 text-blue-500 border border-blue-200'
-                : 'bg-gray-100 text-gray-400',
+                  ? 'bg-red-50 text-red-600 border border-red-200'
+                  : 'bg-blue-50 text-blue-600 border border-blue-200'
+                : 'bg-gray-100 text-gray-600',
             )}
           >
             <Icon size={15} />
@@ -57,20 +60,21 @@ export default function RankingPage() {
       </div>
 
       {/* 기간 탭 */}
-      <div className="flex gap-1 px-4 pb-3 overflow-x-auto scrollbar-hide">
+      <div className="flex gap-1.5 px-4 pb-2">
         {PERIODS.map(({ label, value }) => (
-          <button
+          <ChoiceButton
             key={value}
-            onClick={() => replaceUrlParams({ period: value === 7 ? '' : String(value) })}
-            className={cn(
-              'flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium border transition-colors',
+            selected={period === value}
+            onSelect={() => replaceUrlParams({ period: value === 7 ? '' : String(value) })}
+            pillClassName={cn(
+              'rounded-full border',
               period === value
                 ? 'bg-gray-800 text-white border-gray-800'
-                : 'bg-white text-gray-500 border-gray-200',
+                : 'bg-white text-gray-600 border-gray-200',
             )}
           >
             {label}
-          </button>
+          </ChoiceButton>
         ))}
       </div>
 
@@ -101,8 +105,8 @@ export default function RankingPage() {
                   className={cn(
                     'w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold flex-shrink-0',
                     item.rank <= 3
-                      ? 'bg-yellow-400 text-white'
-                      : 'bg-gray-100 text-gray-500',
+                      ? 'bg-yellow-400 text-gray-900'
+                      : 'bg-gray-100 text-gray-600',
                   )}
                 >
                   {item.rank}
@@ -152,7 +156,7 @@ export default function RankingPage() {
           <button
             onClick={loadMore}
             disabled={isLoadingMore}
-            className="w-full py-4 text-sm text-gray-400 hover:text-gray-600 disabled:opacity-50 transition-colors"
+            className="w-full py-4 text-sm text-gray-600 hover:text-gray-900 disabled:opacity-50 transition-colors"
           >
             {isLoadingMore ? '불러오는 중...' : '더 보기'}
           </button>

@@ -73,7 +73,7 @@ describe('RankingPage', () => {
     render(<RankingPage />)
     const sevenDayBtn = screen.getByRole('button', { name: '7일' })
     fireEvent.click(sevenDayBtn)
-    expect(sevenDayBtn).toHaveClass('bg-gray-800')
+    expect(sevenDayBtn).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('고른 구분과 기간을 주소에 남기고 다시 열면 복원한다', () => {
@@ -85,7 +85,7 @@ describe('RankingPage', () => {
 
     render(<RankingPage />)
     expect(mockUseRankingInfinite).toHaveBeenLastCalledWith('fall', 30)
-    expect(screen.getByRole('button', { name: '30일' })).toHaveClass('bg-gray-800')
+    expect(screen.getByRole('button', { name: '30일' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('요청이 실패하면 데이터 없음 대신 오류와 재시도를 표시한다', () => {

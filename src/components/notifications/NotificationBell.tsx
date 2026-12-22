@@ -76,13 +76,13 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
           'transition-colors',
           variant === 'sidenav'
             ? 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-800'
-            : 'w-full flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium text-gray-400 hover:text-gray-600',
+            : 'w-full flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium text-gray-500 hover:text-gray-700',
         )}
       >
         <span className="relative inline-flex">
           <Bell size={variant === 'sidenav' ? 18 : 22} />
           {unreadCount > 0 && (
-            <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center">
+            <span className="absolute -top-1.5 -right-2 min-w-4.5 h-4.5 px-1 rounded-full bg-red-600 text-white text-xs font-semibold flex items-center justify-center">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
@@ -109,7 +109,7 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
             ) : alertsError ? (
               <RetryNotice title="알림을 불러오지 못했습니다" onRetry={retryAlerts} className="py-6" />
             ) : alerts.length === 0 ? (
-              <p className="px-4 py-8 text-center text-xs text-gray-400">알림이 없습니다</p>
+              <p className="px-4 py-8 text-center text-xs text-gray-500">알림이 없습니다</p>
             ) : (
               <ul>
                 {alerts.map((alert) => (

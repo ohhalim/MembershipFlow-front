@@ -29,6 +29,7 @@ const STATUS_LABEL: Record<string, { label: string; variant: 'green' | 'gray' | 
 
 export default function MyPage() {
   const {
+    user,
     isAuthenticated,
     isLoading: authLoading,
     authStatus: rawAuthStatus,
@@ -84,7 +85,7 @@ export default function MyPage() {
       <div className="px-4 pt-2 space-y-4">
         {/* 구독 카드 */}
         <section>
-          <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">구독</h2>
+          <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">구독</h2>
           <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
             {isLoading ? (
               <div className="p-4 space-y-3">
@@ -119,15 +120,15 @@ export default function MyPage() {
                   </div>
                 )}
                 {subscriptionDate && (
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-gray-500">
                     {subscriptionDateLabel}: {subscriptionDate.slice(0, 10)}
                   </p>
                 )}
                 <Link
                   href="/my/subscription"
-                  className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100"
+                  className="-mb-3 mt-3 flex min-h-11 items-center justify-between border-t border-gray-100"
                 >
-                  <span className="text-xs text-blue-500 font-medium">구독 관리</span>
+                  <span className="text-sm text-blue-600 font-medium">구독 관리</span>
                   <ChevronRight size={14} className="text-gray-400" />
                 </Link>
               </div>
@@ -135,7 +136,7 @@ export default function MyPage() {
               <Link href="/my/subscription" className="flex items-center justify-between p-4">
                 <div>
                   <p className="text-sm font-semibold text-gray-900">구독 플랜 없음</p>
-                  <p className="text-xs text-gray-400 mt-0.5">목표가 알림을 이용하려면 구독이 필요해요</p>
+                  <p className="text-xs text-gray-500 mt-0.5">목표가 알림을 이용하려면 구독이 필요해요</p>
                 </div>
                 <ChevronRight size={16} className="text-gray-400" />
               </Link>
@@ -145,7 +146,7 @@ export default function MyPage() {
 
         {coupons && coupons.length > 0 && (
           <section>
-            <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">할인권</h2>
+            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">할인권</h2>
             <ul className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden divide-y divide-gray-50">
               {coupons.map((coupon) => {
                 const status = COUPON_STATUS_LABEL[coupon.status] ?? { label: coupon.status, variant: 'gray' as const }
@@ -153,7 +154,7 @@ export default function MyPage() {
                   <li key={coupon.id} className="flex items-center justify-between px-4 py-3.5">
                     <div>
                       <p className="text-sm font-semibold text-gray-900">구독 {coupon.discountRate}% 할인권</p>
-                      <p className="text-xs text-gray-400 mt-0.5">
+                      <p className="text-xs text-gray-500 mt-0.5">
                         {coupon.status === 'USED' && coupon.usedAt
                           ? `${coupon.usedAt.slice(0, 10)} 사용`
                           : `${couponLastDay(coupon.expiresAt)}까지 · 첫 결제 자동 적용`}
@@ -169,18 +170,21 @@ export default function MyPage() {
 
         {/* 계정 */}
         <section>
-          <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">계정</h2>
+          <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">계정</h2>
           <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden divide-y divide-gray-50">
             <div className="flex items-center gap-3 px-4 py-3.5">
               <User size={16} className="text-gray-400" />
-              <span className="text-sm text-gray-700">프로필</span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-gray-900">{user?.name}</p>
+                {user?.email && <p className="truncate text-xs text-gray-500">{user.email}</p>}
+              </div>
             </div>
             <button
               onClick={handleLogout}
               className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-red-50 transition-colors"
             >
-              <LogOut size={16} className="text-red-400" />
-              <span className="text-sm text-red-400">로그아웃</span>
+              <LogOut size={16} className="text-red-600" />
+              <span className="text-sm text-red-600">로그아웃</span>
             </button>
           </div>
           {logoutError && (

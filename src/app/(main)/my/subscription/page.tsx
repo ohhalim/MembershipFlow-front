@@ -14,6 +14,7 @@ import { useSubscriptionPlans, useMySubscription } from '@/lib/hooks/useSubscrip
 import { useMyCoupons } from '@/lib/hooks/useCoupons'
 import { subscriptionApi } from '@/lib/api/subscription'
 import { checkoutCoupon, couponLastDay } from '@/lib/api/coupon'
+import { annualPlanSaving } from '@/lib/planSaving'
 import { billingCycleUnit, discountedPrice, formatPrice, formatWon } from '@/lib/utils'
 import type { SubscriptionPlan } from '@/lib/types'
 
@@ -192,7 +193,7 @@ function SubscriptionPageContent() {
       <Header
         title="구독 관리"
         left={
-          <button onClick={() => router.back()} className="p-1 -ml-1">
+          <button onClick={() => router.back()} aria-label="뒤로 가기" className="-my-2 -ml-3 inline-flex h-11 w-11 items-center justify-center">
             <ChevronLeft size={22} className="text-gray-700" />
           </button>
         }
@@ -255,6 +256,7 @@ function SubscriptionPageContent() {
             {plans?.map((plan) => {
               const isCurrent = serviceActive && mySubscription?.plan.id === plan.id
               const isSelected = selectedPlan?.id === plan.id
+              const saving = annualPlanSaving(plan, plans)
 
               return (
                 <button
@@ -267,6 +269,7 @@ function SubscriptionPageContent() {
                     }
                   }}
                   disabled={isCurrent}
+                  aria-pressed={isSelected}
                   className={cn(
                     'w-full text-left rounded-2xl border p-4 transition-colors',
                     isCurrent
@@ -281,18 +284,19 @@ function SubscriptionPageContent() {
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-bold text-gray-900">{plan.name}</p>
                         {isCurrent && (
-                          <span className="text-[10px] text-blue-600 font-semibold bg-blue-100 px-1.5 py-0.5 rounded">현재</span>
+                          <span className="text-xs text-blue-700 font-semibold bg-blue-100 px-1.5 py-0.5 rounded">현재</span>
                         )}
                       </div>
                       <p className="text-xs text-gray-500 mt-1">{plan.description}</p>
+                      {saving && <p className="mt-1 text-xs font-medium text-blue-600">{saving}</p>}
                     </div>
                     <div className="text-right ml-3">
                       <p className="text-sm font-bold text-gray-900">{formatPrice(plan.price)}</p>
-                      <p className="text-[10px] text-gray-400">/ {billingCycleUnit(plan.billingCycle)}</p>
+                      <p className="text-xs text-gray-500">/ {billingCycleUnit(plan.billingCycle)}</p>
                     </div>
                   </div>
                   {isSelected && !isCurrent && (
-                    <div className="flex items-center gap-1 mt-2 text-blue-500">
+                    <div className="flex items-center gap-1 mt-2 text-blue-600">
                       <Check size={13} />
                       <span className="text-xs font-medium">선택됨</span>
                     </div>
@@ -320,7 +324,7 @@ function SubscriptionPageContent() {
               <span className="font-medium text-gray-700">최초 결제 금액</span>
               <span>
                 {discountRate != null && (
-                  <span className="mr-1.5 text-xs text-gray-400 line-through">{formatWon(selectedPlan.price)}</span>
+                  <span className="mr-1.5 text-xs text-gray-500 line-through">{formatWon(selectedPlan.price)}</span>
                 )}
                 <strong className="text-gray-900">{firstPaymentLabel}</strong>
               </span>
@@ -375,12 +379,12 @@ function SubscriptionPageContent() {
           <button
             onClick={handleCancel}
             disabled={loading}
-            className="w-full text-sm text-gray-400 underline underline-offset-2 py-2 disabled:opacity-50"
+            className="w-full min-h-11 text-sm text-gray-600 underline underline-offset-2 disabled:opacity-50"
           >
             {loading ? '처리 중...' : '구독 해지하기'}
           </button>
         ) : (
-          <p className="py-2 text-center text-xs text-gray-400">
+          <p className="py-2 text-center text-xs text-gray-500">
             이용 종료일까지 현재 구독을 사용할 수 있어요.
           </p>
         )}

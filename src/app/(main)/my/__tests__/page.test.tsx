@@ -58,6 +58,8 @@ describe('MyPage', () => {
     render(<MyPage />)
     expect(screen.getByText('MY')).toBeInTheDocument()
     expect(screen.getByText('로그아웃')).toBeInTheDocument()
+    expect(screen.getByText('테스터')).toBeInTheDocument()
+    expect(screen.getByText('test@test.com')).toBeInTheDocument()
   })
 
   it('구독 없을 때 플랜 없음 메시지를 표시한다', () => {

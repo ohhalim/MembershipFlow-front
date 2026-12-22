@@ -25,7 +25,8 @@ describe('LoginPage', () => {
     render(<LoginPage />)
     expect(screen.getByText('시세 차트')).toBeInTheDocument()
     expect(screen.getByText('목표가 알림')).toBeInTheDocument()
-    expect(screen.getByText('실시간 랭킹')).toBeInTheDocument()
+    expect(screen.getByText('시세 랭킹')).toBeInTheDocument()
+    expect(screen.queryByText(/바로 알/)).not.toBeInTheDocument()
   })
 
   it('Google 로그인 버튼을 렌더링한다', () => {

@@ -28,13 +28,14 @@ describe('MarketSummaryStrip', () => {
     mockGetSummary.mockReset()
   })
 
-  it('스프레드 필드가 있으면 가격차 중심으로 표시한다', async () => {
+  it('오늘 갱신한 종목 수와 비교 가능한 종목 수를 표시한다', async () => {
     setSummary({ updatedToday: 448, risers: 0, fallers: 0, comparedCourses: 62, maxSpreadRate: 900.0 })
     renderStrip()
 
     expect(await screen.findByText('62')).toBeInTheDocument()
     expect(screen.getByText('8개 거래소 비교')).toBeInTheDocument()
-    expect(screen.getByText(/가격차 나는 종목/)).toBeInTheDocument()
+    expect(screen.getByText(/2곳 이상 비교/)).toHaveTextContent('2곳 이상 비교 62개')
+    expect(screen.getByText(/오늘 시세 갱신/)).toHaveTextContent('오늘 시세 갱신 448개')
     // 최대 격차율은 개별 소스 데이터 오류가 지배적이라 헤드라인에 노출하지 않음
     expect(screen.queryByText(/최대 격차/)).not.toBeInTheDocument()
     // 상승/하락은 헤드라인에서 제거됨
@@ -52,6 +53,6 @@ describe('MarketSummaryStrip', () => {
     expect(screen.getByText('5')).toBeInTheDocument()
     expect(screen.getByText(/상승/)).toBeInTheDocument()
     expect(screen.getByText(/하락/)).toBeInTheDocument()
-    expect(screen.queryByText(/가격차 나는 종목/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/2곳 이상 비교/)).not.toBeInTheDocument()
   })
 })

@@ -131,7 +131,7 @@ test('상세에서 뒤로 가면 홈의 검색어와 구분과 정렬이 유지�
 
   await expect(page).toHaveURL(/\/home\?/)
   await expect(page.getByPlaceholder('골프장 이름 검색')).toHaveValue('88cc')
-  await expect(page.getByRole('button', { name: '일반', exact: true })).toHaveClass(/bg-blue-500/)
+  await expect(page.getByRole('button', { name: '일반', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('combobox', { name: '정렬' })).toHaveValue('price_asc')
 })
 

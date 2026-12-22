@@ -128,7 +128,7 @@ describe('HomePage', () => {
     const chip = screen.getByRole('button', { name: '우대' })
     fireEvent.click(chip)
 
-    expect(chip).toHaveClass('bg-blue-500')
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
     expect(mockUseCourseList).toHaveBeenLastCalledWith(
       expect.objectContaining({ membershipType: 'PREFERRED' }),
     )
@@ -200,7 +200,7 @@ describe('HomePage', () => {
     render(<HomePage />)
 
     expect(screen.getByPlaceholderText(/검색/)).toHaveValue('송추')
-    expect(screen.getByRole('button', { name: '주주' })).toHaveClass('bg-blue-500')
+    expect(screen.getByRole('button', { name: '주주' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('combobox', { name: '정렬' })).toHaveValue('price_desc')
     expect(mockUseCourseList).toHaveBeenLastCalledWith(
       expect.objectContaining({ keyword: '송추', membershipType: 'SHAREHOLDER', sort: 'price_desc' }),
@@ -210,7 +210,7 @@ describe('HomePage', () => {
   it('바꾼 조건을 주소에 남기고 모르는 값은 기본값으로 처리한다', () => {
     window.history.replaceState(null, '', '/home?type=fall&sort=wrong')
     render(<HomePage />)
-    expect(screen.getByRole('button', { name: '전체' })).toHaveClass('bg-blue-500')
+    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('combobox', { name: '정렬' })).toHaveValue('latest')
 
     fireEvent.click(screen.getByRole('button', { name: '우대' }))
@@ -243,10 +243,10 @@ describe('HomePage', () => {
     expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
   })
 
-  it('시장 요약 스트립을 스프레드 중심으로 표시한다', async () => {
+  it('시장 요약 스트립에 비교 가능한 종목 수를 표시한다', async () => {
     render(<HomePage />)
     expect(await screen.findByText('62')).toBeInTheDocument()
-    expect(screen.getByText(/가격차 나는 종목/)).toBeInTheDocument()
+    expect(screen.getByText(/2곳 이상 비교/)).toBeInTheDocument()
     expect(screen.queryByText(/최대 격차/)).not.toBeInTheDocument()
   })
 })

@@ -258,6 +258,43 @@ describe('AgentChat', () => {
     expect(screen.getByRole('button', { name: '가격 알림 도우미 열기' })).toBeInTheDocument()
   })
 
+  it('닫으면 도우미 열기 버튼으로 포커스를 돌려준다', () => {
+    render(<AgentChat />)
+    expect(document.body).toHaveFocus()
+    openChat()
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }))
+
+    expect(screen.getByRole('button', { name: '가격 알림 도우미 열기' })).toHaveFocus()
+  })
+
+  it('Tab으로 창 밖으로 나가지 않고 처음과 끝을 돈다', () => {
+    render(<AgentChat />)
+    openChat()
+    const input = screen.getByRole('textbox', { name: '메시지' })
+    const closeButton = screen.getByRole('button', { name: '닫기' })
+    expect(input).toHaveFocus()
+
+    fireEvent.keyDown(input, { key: 'Tab' })
+    expect(closeButton).toHaveFocus()
+
+    fireEvent.keyDown(closeButton, { key: 'Tab', shiftKey: true })
+    expect(input).toHaveFocus()
+  })
+
+  it('등록한 뒤 관심 종목 보기를 누르면 창을 닫는다', async () => {
+    mockChat.mockResolvedValue(response())
+    mockAdd.mockResolvedValue({})
+    render(<AgentChat />)
+    openChat()
+    await say('레이크사이드 1억 아래면 알려줘')
+    fireEvent.click(screen.getByRole('button', { name: '알림 등록' }))
+    const link = await screen.findByRole('link', { name: '관심 종목 보기' })
+    link.addEventListener('click', (event) => event.preventDefault())
+    fireEvent.click(link)
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   describe('홈 자동 열기', () => {
     beforeEach(() => mockPathname.mockReturnValue('/home'))
 

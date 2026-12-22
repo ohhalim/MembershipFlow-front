@@ -169,10 +169,17 @@ describe('WatchlistPage', () => {
     expect(mockUpdate).not.toHaveBeenCalled()
   })
 
+  it('아이콘 버튼마다 어떤 종목의 무엇인지 이름이 있다', () => {
+    render(<WatchlistPage />)
+    expect(screen.getByRole('link', { name: '종목 추가' })).toHaveAttribute('href', '/home')
+    expect(screen.getByRole('switch', { name: '서울 CC 알림' })).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: '제주 CC 알림' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '' })).not.toBeInTheDocument()
+  })
+
   it('삭제 버튼 클릭 시 remove를 호출한다', async () => {
     render(<WatchlistPage />)
-    const deleteButtons = screen.getAllByRole('button', { name: '' })
-    fireEvent.click(deleteButtons[0])
+    fireEvent.click(screen.getByRole('button', { name: '서울 CC 삭제' }))
     await waitFor(() => {
       expect(mockRemove).toHaveBeenCalledWith(1)
     })
@@ -181,7 +188,7 @@ describe('WatchlistPage', () => {
   it('삭제가 실패하면 항목을 유지하고 이유를 표시한다', async () => {
     mockRemove.mockRejectedValue(new Error('500'))
     render(<WatchlistPage />)
-    fireEvent.click(screen.getAllByRole('button', { name: '' })[0])
+    fireEvent.click(screen.getByRole('button', { name: '서울 CC 삭제' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('관심 종목에서 삭제하지 못했습니다')
     expect(screen.getByText('서울 CC')).toBeInTheDocument()
