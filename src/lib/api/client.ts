@@ -23,6 +23,35 @@ export interface RefreshResult {
 
 let refreshPromise: Promise<RefreshResult> | null = null
 
+const REFRESH_LOCK_NAME = 'membershipflow-session-refresh'
+const REFRESH_LOCK_WAIT_MS = 5000
+
+async function requestRefresh(): Promise<RefreshResult> {
+  try {
+    const res = await fetch(`${BASE_URL}/api/v1/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    })
+    return { ok: res.ok, status: res.status }
+  } catch {
+    return { ok: false, status: null }
+  }
+}
+
+async function refreshOneTabAtATime(): Promise<RefreshResult> {
+  if (typeof navigator === 'undefined' || !navigator.locks) return requestRefresh()
+
+  const waiting = new AbortController()
+  const timer = setTimeout(() => waiting.abort(), REFRESH_LOCK_WAIT_MS)
+  try {
+    return await navigator.locks.request(REFRESH_LOCK_NAME, { signal: waiting.signal }, requestRefresh)
+  } catch {
+    return requestRefresh()
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /**
  * refresh_token 쿠키로 access_token 쿠키를 재발급받는다.
  * 성공 시 서버가 Set-Cookie로 새 access_token을 내려주므로 응답 본문은 쓰지 않는다.
@@ -30,15 +59,9 @@ let refreshPromise: Promise<RefreshResult> | null = null
 export function refreshSession(): Promise<RefreshResult> {
   if (refreshPromise) return refreshPromise
 
-  refreshPromise = fetch(`${BASE_URL}/api/v1/auth/refresh`, {
-    method: 'POST',
-    credentials: 'include',
+  refreshPromise = refreshOneTabAtATime().finally(() => {
+    refreshPromise = null
   })
-    .then((res) => ({ ok: res.ok, status: res.status }))
-    .catch(() => ({ ok: false, status: null }))
-    .finally(() => {
-      refreshPromise = null
-    })
 
   return refreshPromise
 }
