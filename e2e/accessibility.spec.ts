@@ -90,6 +90,7 @@ const PAGES: [string, string][] = [
   ['/my', '구독 관리'],
   ['/my/subscription', '월간 구독'],
   ['/my/profile', '가입일'],
+  ['/my/withdraw', '구독을 먼저 해지해 주세요'],
 ]
 
 for (const [path, content] of PAGES) {

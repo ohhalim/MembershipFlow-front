@@ -34,6 +34,7 @@ describe('ProfilePage', () => {
     expect(screen.getByText('Google')).toBeInTheDocument()
     expect(screen.getByText('2026년 6월 27일')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'MY로 돌아가기' })).toHaveAttribute('href', '/my')
+    expect(screen.getByRole('link', { name: '회원 탈퇴' })).toHaveAttribute('href', '/my/withdraw')
   })
 
   it('사진을 불러오지 못하면 이름 첫 글자를 보여준다', () => {

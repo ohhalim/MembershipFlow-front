@@ -94,6 +94,12 @@ export default function ProfilePage() {
             <p className="mt-3 px-1 text-xs leading-relaxed text-gray-600">
               이름과 이메일은 Google 계정에서 가져와요. Google에서 바꾼 뒤 다시 로그인하면 반영돼요. 목표가 알림 메일도 이 주소로 보내요.
             </p>
+            <Link
+              href="/my/withdraw"
+              className="mt-6 inline-flex min-h-11 items-center px-1 text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900"
+            >
+              회원 탈퇴
+            </Link>
           </>
         ) : error ? (
           <RetryNotice
