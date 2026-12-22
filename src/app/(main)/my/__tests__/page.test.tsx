@@ -62,6 +62,11 @@ describe('MyPage', () => {
     expect(screen.getByText('test@test.com')).toBeInTheDocument()
   })
 
+  it('이름을 누르면 프로필 화면으로 이동한다', () => {
+    render(<MyPage />)
+    expect(screen.getByRole('link', { name: /테스터/ })).toHaveAttribute('href', '/my/profile')
+  })
+
   it('구독 없을 때 플랜 없음 메시지를 표시한다', () => {
     render(<MyPage />)
     expect(screen.getByText('구독 플랜 없음')).toBeInTheDocument()

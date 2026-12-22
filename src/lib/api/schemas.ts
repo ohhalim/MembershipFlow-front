@@ -191,6 +191,14 @@ export const authUserSchema = z.object({
   name: z.string(),
 })
 
+export const memberProfileSchema = z.object({
+  name: z.string(),
+  email: z.string(),
+  profileImageUrl: z.string().nullable(),
+  provider: z.string(),
+  joinedAt: z.string(),
+})
+
 export const attendanceStatusSchema = z.object({
   attendedToday: z.boolean(),
   dayNo: z.number(),
