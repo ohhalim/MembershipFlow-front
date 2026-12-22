@@ -151,8 +151,8 @@ test('구독 이력이 없는 회원이 상품을 고르고 동의하면 결제 
   await page.route('**/api/v1/subscriptions/me', (route) => route.fulfill({ status: 200, body: '' }))
   await page.goto('/my/subscription')
 
+  await page.getByRole('button', { name: /월간 구독/ }).click()
   const pay = page.getByRole('button', { name: /결제하고/ })
-  await expect(pay).toBeVisible()
   await page.getByRole('checkbox').check()
 
   await expect(pay).toBeEnabled()
