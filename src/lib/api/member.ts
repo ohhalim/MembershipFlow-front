@@ -10,4 +10,7 @@ export const memberApi = {
   getProfile(): Promise<MemberProfile> {
     return apiClient.get(PROFILE_KEY, memberProfileSchema)
   },
+  withdraw(): Promise<void> {
+    return apiClient.delete('/api/v1/auth/me')
+  },
 }
