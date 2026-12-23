@@ -4,8 +4,6 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Link from 'next/link'
 import { X } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
-import { useMySubscription } from '@/lib/hooks/useSubscription'
-import { subscriptionCheckFailed } from '@/lib/subscriptionStatus'
 
 type AccessRequirement = 'login' | 'subscription' | 'loginUnknown'
 
@@ -32,7 +30,7 @@ const NOTICE_BY_REQUIREMENT: Record<AccessRequirement, Omit<AccessNotice, 'requi
   },
   subscription: {
     title: '구독이 필요해요',
-    message: '관심 종목과 목표가 알림은 구독 후 이용할 수 있어요.',
+    message: '목표가 알림은 구독 후 이용할 수 있어요.',
     action: { href: '/my/subscription', label: '구독하기' },
   },
   loginUnknown: {
@@ -95,7 +93,6 @@ interface ProtectedNavLinkProps {
   href: string
   label: string
   active: boolean
-  requiresSubscription?: boolean
   className: string
   children: ReactNode
 }
@@ -104,14 +101,10 @@ export function ProtectedNavLink({
   href,
   label,
   active,
-  requiresSubscription = false,
   className,
   children,
 }: ProtectedNavLinkProps) {
   const { authStatus, isAuthenticated } = useAuth()
-  const { data: subscription, isLoading: subscriptionLoading, error: subscriptionError } = useMySubscription(
-    requiresSubscription && authStatus === 'authenticated',
-  )
   const { showAccessNotice } = useAccessGate()
 
   function handleClick(event: React.MouseEvent<HTMLAnchorElement>) {
@@ -122,12 +115,6 @@ export function ProtectedNavLink({
     if (authStatus === 'unavailable' || !isAuthenticated) {
       event.preventDefault()
       showAccessNotice(authStatus === 'unavailable' ? 'loginUnknown' : 'login')
-      return
-    }
-    if (subscriptionCheckFailed(subscription, subscriptionError)) return
-    if (requiresSubscription && (subscriptionLoading || !subscription?.serviceActive)) {
-      event.preventDefault()
-      if (!subscriptionLoading) showAccessNotice('subscription')
     }
   }
 
@@ -141,24 +128,5 @@ export function ProtectedNavLink({
     >
       {children}
     </Link>
-  )
-}
-
-export function AccessRequirementState({ requirement }: { requirement: AccessRequirement }) {
-  const notice = NOTICE_BY_REQUIREMENT[requirement]
-
-  return (
-    <div className="flex min-h-[280px] flex-col items-center justify-center px-6 text-center">
-      <p className="text-base font-bold text-gray-900">{notice.title}</p>
-      <p className="mt-2 text-sm leading-relaxed text-gray-500">{notice.message}</p>
-      {notice.action && (
-        <Link
-          href={notice.action.href}
-          className="mt-5 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-600"
-        >
-          {notice.action.label}
-        </Link>
-      )}
-    </div>
   )
 }
