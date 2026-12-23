@@ -187,7 +187,7 @@ describe('CourseDetailPage', () => {
   it('차트를 렌더링한다', async () => {
     const { default: Page } = await import('../page')
     render(<Page />)
-    expect(screen.getByTestId('chart')).toBeInTheDocument()
+    expect(await screen.findByTestId('chart')).toBeInTheDocument()
     expect(screen.getByTestId('chart-line')).toHaveAttribute('data-dot', 'visible')
   })
 
