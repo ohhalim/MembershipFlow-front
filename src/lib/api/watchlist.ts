@@ -1,7 +1,7 @@
 import { apiClient } from './client'
 import type { WatchlistItem, WatchlistAddRequest, WatchlistUpdateRequest } from '@/lib/types'
 import { watchlistItemSchema } from './schemas'
-import { z } from 'zod'
+import * as z from 'zod'
 
 export const watchlistApi = {
   getList(): Promise<WatchlistItem[]> {
