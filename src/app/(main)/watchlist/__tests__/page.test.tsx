@@ -218,18 +218,13 @@ describe('WatchlistPage', () => {
     expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
   })
 
-  it('구독 확인이 실패하면 구독 안내 대신 재시도를 표시한다', () => {
-    const mutate = jest.fn()
-    mockUseSubscription.mockReturnValue({
-      data: undefined, isLoading: false, error: { status: 500 }, mutate,
-    })
+  it('구독 확인이 실패해도 목록을 보여 주고 무료 회원 안내는 숨긴다', () => {
+    mockUseSubscription.mockReturnValue({ data: undefined, isLoading: false, error: { status: 500 } })
 
     render(<WatchlistPage />)
 
-    expect(screen.getByRole('alert')).toHaveTextContent('구독 상태를 확인하지 못했습니다')
-    expect(screen.queryByText('구독이 필요해요')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }))
-    expect(mutate).toHaveBeenCalled()
+    expect(screen.getByText('서울 CC')).toBeInTheDocument()
+    expect(screen.queryByText(/무료 회원은/)).not.toBeInTheDocument()
   })
 
   it('목록 요청이 실패하면 오류와 재시도를 표시한다', () => {
@@ -241,13 +236,19 @@ describe('WatchlistPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('관심 종목을 불러오지 못했습니다')
   })
 
-  it('로그인했지만 구독하지 않은 사용자는 관심 목록에 들어갈 수 없다', () => {
+  it('무료 회원에게 목록과 저장 한도, 알림 조건을 보여 준다', () => {
     mockUseSubscription.mockReturnValue({ data: null, isLoading: false })
 
     render(<WatchlistPage />)
 
-    expect(screen.getByText('구독이 필요해요')).toBeInTheDocument()
+    expect(screen.getByText('서울 CC')).toBeInTheDocument()
+    expect(screen.getByText('무료 회원은 5개까지 저장할 수 있습니다. 목표가 알림은 구독 회원에게 발송됩니다.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '구독하기' })).toHaveAttribute('href', '/my/subscription')
-    expect(screen.queryByText('서울 CC')).not.toBeInTheDocument()
+  })
+
+  it('구독 회원에게는 무료 회원 안내를 보여 주지 않는다', () => {
+    render(<WatchlistPage />)
+
+    expect(screen.queryByText(/무료 회원은/)).not.toBeInTheDocument()
   })
 })
