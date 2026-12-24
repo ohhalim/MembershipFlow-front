@@ -4,20 +4,22 @@ import useSWR from 'swr'
 import { coursesApi } from '@/lib/api/courses'
 import { EXCHANGE_COUNT } from '@/lib/exchanges'
 
+const STRIP_CLASS_NAME = 'flex items-center gap-3 px-4 py-2 text-xs text-gray-500 bg-gray-50 border-y border-gray-100'
+
 export function MarketSummaryStrip() {
-  const { data } = useSWR('/courses/summary', () => coursesApi.getSummary(), {
+  const { data, error } = useSWR('/courses/summary', () => coursesApi.getSummary(), {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
   })
 
-  if (!data) return null
+  if (!data) return error ? null : <div aria-hidden="true" className={STRIP_CLASS_NAME}>&nbsp;</div>
 
   // 최대 격차율은 개별 거래소 데이터 오류(예: 시세닷컴 오기입)가 지배적이라
   // 헤드라인으로 노출하면 사용자에게 오해를 줄 수 있어 표시하지 않음 — 종목 수만 노출
   const hasSpread = typeof data.comparedCourses === 'number'
 
   return (
-    <div className="flex items-center gap-3 px-4 py-2 text-xs text-gray-500 bg-gray-50 border-y border-gray-100">
+    <div className={STRIP_CLASS_NAME}>
       {hasSpread ? (
         <>
           <span className="hidden sm:inline font-semibold text-blue-600">{EXCHANGE_COUNT}개 거래소 비교</span>
