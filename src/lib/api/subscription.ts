@@ -1,6 +1,6 @@
 import { apiClient } from './client'
 import type { SubscriptionPlan, BillingPrepareResponse, MySubscription, PaddleTransactionResponse } from '@/lib/types'
-import { z } from 'zod'
+import * as z from 'zod'
 import {
   billingPrepareSchema,
   cancelResponseSchema,

@@ -33,7 +33,7 @@ export default function LoginPage() {
       <main className="mx-auto flex min-h-screen w-full max-w-md flex-col overflow-hidden bg-white lg:grid lg:min-h-[680px] lg:max-w-5xl lg:grid-cols-[1.15fr_0.85fr] lg:rounded-[32px] lg:border lg:border-gray-200 lg:shadow-xl">
         {/* Hero */}
         <section className="flex flex-1 flex-col items-center justify-center px-6 pb-10 pt-20 text-center lg:items-start lg:bg-blue-50 lg:px-14 lg:py-16 lg:text-left">
-          <div className="lg:max-w-lg">
+          <div className="max-w-full lg:max-w-lg">
             <p className="mb-2 text-sm font-semibold text-blue-600 lg:text-base">{EXCHANGE_COUNT}개 회원권 거래소 시세를 한눈에 비교</p>
             <h1 className="mb-4 text-3xl font-extrabold text-gray-900 lg:text-5xl lg:leading-tight">MembershipFlow</h1>
             <p className="mb-3 text-sm text-gray-500 lg:text-lg lg:leading-relaxed">

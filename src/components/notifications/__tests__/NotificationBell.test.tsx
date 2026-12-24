@@ -69,6 +69,26 @@ describe('NotificationBell', () => {
     expect(screen.getByText('서울 CC')).toBeInTheDocument()
   })
 
+  it('알림 버튼이 열림 상태와 읽지 않은 개수를 알린다', () => {
+    render(<NotificationBell />)
+    const bell = screen.getByRole('button', { name: '알림' })
+    expect(bell).toHaveAccessibleDescription('읽지 않은 알림 1개')
+    expect(bell).toHaveAttribute('aria-expanded', 'false')
+
+    fireEvent.click(bell)
+    expect(bell).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('Escape를 누르면 목록을 닫고 알림 버튼으로 돌아온다', () => {
+    render(<NotificationBell />)
+    fireEvent.click(screen.getByLabelText('알림'))
+    screen.getByRole('button', { name: /서울 CC/ }).focus()
+
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(screen.queryByText('서울 CC')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('알림')).toHaveFocus()
+  })
+
   it('목록이 비어있으면 빈 상태 문구를 보여준다', () => {
     mockUseAlertContext.mockReturnValue({
       alerts: [], unreadCount: 0, isLoading: false, markRead: mockMarkRead,

@@ -35,7 +35,7 @@ const SECTIONS = [
 
 export default function RefundPage() {
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
+    <main className="mx-auto w-full max-w-2xl px-6 py-10">
       <Link href="/" className="text-sm text-blue-600 hover:underline">← 돌아가기</Link>
       <h1 className="mb-2 mt-4 text-2xl font-bold text-gray-900">환불정책</h1>
       <p className="mb-6 text-xs text-gray-500">시행일: 2026년 12월 23일</p>
@@ -65,6 +65,6 @@ export default function RefundPage() {
         <a href="https://www.paddle.com/legal/refund-policy" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Paddle Refund Policy</a>
         <a href="https://paddle.net" target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">Paddle Buyer Support</a>
       </div>
-    </div>
+    </main>
   )
 }

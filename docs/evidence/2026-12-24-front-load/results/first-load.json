@@ -1,0 +1,2220 @@
+{
+ "condition": {
+  "chrome": "159.0.8154.113",
+  "screen": {
+   "viewport": {
+    "width": 390,
+    "height": 844
+   },
+   "deviceScaleFactor": 3,
+   "isMobile": true,
+   "hasTouch": true
+  },
+  "network": {
+   "offline": false,
+   "latency": 562.5,
+   "downloadThroughput": 188743.68,
+   "uploadThroughput": 86400
+  },
+  "cpuSlowdown": 4,
+  "member": false,
+  "loads": [
+   [
+    10,
+    6.6,
+    5.3
+   ],
+   [
+    5.4,
+    6,
+    5.2
+   ],
+   [
+    4,
+    5.4,
+    5.1
+   ],
+   [
+    5.2,
+    5.3,
+    5.1
+   ],
+   [
+    5.4,
+    5.3,
+    5.1
+   ],
+   [
+    10.8,
+    7.1,
+    5.8
+   ],
+   [
+    22.2,
+    12.2,
+    8
+   ]
+  ]
+ },
+ "summary": {
+  "/home before": {
+   "lcp": {
+    "median": 1588,
+    "min": 1576,
+    "max": 1604
+   },
+   "fcp": {
+    "median": 1588,
+    "min": 1576,
+    "max": 1604
+   },
+   "cls": {
+    "median": 0.14565598257002316,
+    "min": 0.14565598257002316,
+    "max": 0.14565598257002316
+   },
+   "tbt": {
+    "median": 48,
+    "min": 39,
+    "max": 72
+   },
+   "jsBytes": {
+    "median": 274699,
+    "min": 274699,
+    "max": 274705
+   },
+   "fontBytes": {
+    "median": 52996,
+    "min": 52996,
+    "max": 52996
+   },
+   "totalBytes": {
+    "median": 413979,
+    "min": 413977,
+    "max": 413983
+   },
+   "requests": {
+    "median": 55,
+    "min": 55,
+    "max": 55
+   },
+   "apiRequests": {
+    "median": 8,
+    "min": 8,
+    "max": 8
+   },
+   "prefetches": {
+    "median": 27,
+    "min": 27,
+    "max": 27
+   }
+  },
+  "/home after": {
+   "lcp": {
+    "median": 1464,
+    "min": 1448,
+    "max": 1552
+   },
+   "fcp": {
+    "median": 1464,
+    "min": 1448,
+    "max": 1552
+   },
+   "cls": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "tbt": {
+    "median": 40,
+    "min": 32,
+    "max": 170
+   },
+   "jsBytes": {
+    "median": 234305,
+    "min": 234305,
+    "max": 234311
+   },
+   "fontBytes": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "totalBytes": {
+    "median": 319875,
+    "min": 319873,
+    "max": 319882
+   },
+   "requests": {
+    "median": 54,
+    "min": 54,
+    "max": 54
+   },
+   "apiRequests": {
+    "median": 8,
+    "min": 8,
+    "max": 8
+   },
+   "prefetches": {
+    "median": 27,
+    "min": 27,
+    "max": 27
+   }
+  },
+  "/courses/28 before": {
+   "lcp": {
+    "median": 4480,
+    "min": 4312,
+    "max": 4624
+   },
+   "fcp": {
+    "median": 1572,
+    "min": 1564,
+    "max": 1592
+   },
+   "cls": {
+    "median": 0.03660087806445705,
+    "min": 0.03660087806445705,
+    "max": 0.03660087806445705
+   },
+   "tbt": {
+    "median": 233,
+    "min": 181,
+    "max": 377
+   },
+   "jsBytes": {
+    "median": 382828,
+    "min": 382828,
+    "max": 382840
+   },
+   "fontBytes": {
+    "median": 52996,
+    "min": 52996,
+    "max": 52996
+   },
+   "totalBytes": {
+    "median": 515274,
+    "min": 515274,
+    "max": 515286
+   },
+   "requests": {
+    "median": 54,
+    "min": 54,
+    "max": 54
+   },
+   "apiRequests": {
+    "median": 7,
+    "min": 7,
+    "max": 7
+   },
+   "prefetches": {
+    "median": 25,
+    "min": 25,
+    "max": 25
+   }
+  },
+  "/courses/28 after": {
+   "lcp": {
+    "median": 3284,
+    "min": 3268,
+    "max": 3360
+   },
+   "fcp": {
+    "median": 1464,
+    "min": 1460,
+    "max": 1472
+   },
+   "cls": {
+    "median": 0.03660087806445705,
+    "min": 0.03660087806445705,
+    "max": 0.04365372952781142
+   },
+   "tbt": {
+    "median": 140,
+    "min": 106,
+    "max": 227
+   },
+   "jsBytes": {
+    "median": 343275,
+    "min": 343275,
+    "max": 343281
+   },
+   "fontBytes": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "totalBytes": {
+    "median": 420533,
+    "min": 420533,
+    "max": 420539
+   },
+   "requests": {
+    "median": 53,
+    "min": 53,
+    "max": 53
+   },
+   "apiRequests": {
+    "median": 7,
+    "min": 7,
+    "max": 7
+   },
+   "prefetches": {
+    "median": 25,
+    "min": 25,
+    "max": 25
+   }
+  },
+  "/ranking before": {
+   "lcp": {
+    "median": 3904,
+    "min": 3888,
+    "max": 3928
+   },
+   "fcp": {
+    "median": 1580,
+    "min": 1572,
+    "max": 1608
+   },
+   "cls": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "tbt": {
+    "median": 49,
+    "min": 33,
+    "max": 68
+   },
+   "jsBytes": {
+    "median": 271402,
+    "min": 271402,
+    "max": 271420
+   },
+   "fontBytes": {
+    "median": 52996,
+    "min": 52996,
+    "max": 52996
+   },
+   "totalBytes": {
+    "median": 429060,
+    "min": 429057,
+    "max": 429073
+   },
+   "requests": {
+    "median": 74,
+    "min": 74,
+    "max": 74
+   },
+   "apiRequests": {
+    "median": 6,
+    "min": 6,
+    "max": 6
+   },
+   "prefetches": {
+    "median": 49,
+    "min": 49,
+    "max": 49
+   }
+  },
+  "/ranking after": {
+   "lcp": {
+    "median": 3384,
+    "min": 3360,
+    "max": 3472
+   },
+   "fcp": {
+    "median": 1472,
+    "min": 1464,
+    "max": 1500
+   },
+   "cls": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "tbt": {
+    "median": 34,
+    "min": 21,
+    "max": 67
+   },
+   "jsBytes": {
+    "median": 231003,
+    "min": 231003,
+    "max": 231009
+   },
+   "fontBytes": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "totalBytes": {
+    "median": 333722,
+    "min": 333715,
+    "max": 333726
+   },
+   "requests": {
+    "median": 73,
+    "min": 73,
+    "max": 73
+   },
+   "apiRequests": {
+    "median": 6,
+    "min": 6,
+    "max": 6
+   },
+   "prefetches": {
+    "median": 49,
+    "min": 49,
+    "max": 49
+   }
+  },
+  "/login before": {
+   "lcp": {
+    "median": 1576,
+    "min": 1560,
+    "max": 1604
+   },
+   "fcp": {
+    "median": 1576,
+    "min": 1560,
+    "max": 1604
+   },
+   "cls": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "tbt": {
+    "median": 45,
+    "min": 25,
+    "max": 90
+   },
+   "jsBytes": {
+    "median": 257013,
+    "min": 257013,
+    "max": 257019
+   },
+   "fontBytes": {
+    "median": 52996,
+    "min": 52996,
+    "max": 52996
+   },
+   "totalBytes": {
+    "median": 374385,
+    "min": 374385,
+    "max": 374391
+   },
+   "requests": {
+    "median": 37,
+    "min": 37,
+    "max": 37
+   },
+   "apiRequests": {
+    "median": 2,
+    "min": 2,
+    "max": 2
+   },
+   "prefetches": {
+    "median": 18,
+    "min": 18,
+    "max": 18
+   }
+  },
+  "/login after": {
+   "lcp": {
+    "median": 1468,
+    "min": 1452,
+    "max": 1548
+   },
+   "fcp": {
+    "median": 1468,
+    "min": 1452,
+    "max": 1548
+   },
+   "cls": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "tbt": {
+    "median": 36,
+    "min": 26,
+    "max": 123
+   },
+   "jsBytes": {
+    "median": 216658,
+    "min": 216658,
+    "max": 216664
+   },
+   "fontBytes": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "totalBytes": {
+    "median": 279559,
+    "min": 279559,
+    "max": 279565
+   },
+   "requests": {
+    "median": 36,
+    "min": 36,
+    "max": 36
+   },
+   "apiRequests": {
+    "median": 2,
+    "min": 2,
+    "max": 2
+   },
+   "prefetches": {
+    "median": 18,
+    "min": 18,
+    "max": 18
+   }
+  },
+  "/pricing before": {
+   "lcp": {
+    "median": 1588,
+    "min": 1580,
+    "max": 1644
+   },
+   "fcp": {
+    "median": 1588,
+    "min": 1580,
+    "max": 1644
+   },
+   "cls": {
+    "median": 0.0015141586885819944,
+    "min": 0.0015141586885819944,
+    "max": 0.0015141586885819944
+   },
+   "tbt": {
+    "median": 48,
+    "min": 32,
+    "max": 116
+   },
+   "jsBytes": {
+    "median": 274699,
+    "min": 274699,
+    "max": 274705
+   },
+   "fontBytes": {
+    "median": 52996,
+    "min": 52996,
+    "max": 52996
+   },
+   "totalBytes": {
+    "median": 397378,
+    "min": 397378,
+    "max": 397386
+   },
+   "requests": {
+    "median": 44,
+    "min": 44,
+    "max": 44
+   },
+   "apiRequests": {
+    "median": 6,
+    "min": 6,
+    "max": 6
+   },
+   "prefetches": {
+    "median": 18,
+    "min": 18,
+    "max": 18
+   }
+  },
+  "/pricing after": {
+   "lcp": {
+    "median": 1488,
+    "min": 1472,
+    "max": 1544
+   },
+   "fcp": {
+    "median": 1488,
+    "min": 1472,
+    "max": 1544
+   },
+   "cls": {
+    "median": 0.0015141586885819944,
+    "min": 0.0015141586885819944,
+    "max": 0.0015141586885819944
+   },
+   "tbt": {
+    "median": 38,
+    "min": 29,
+    "max": 117
+   },
+   "jsBytes": {
+    "median": 234305,
+    "min": 234305,
+    "max": 234311
+   },
+   "fontBytes": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "totalBytes": {
+    "median": 302520,
+    "min": 302520,
+    "max": 302526
+   },
+   "requests": {
+    "median": 43,
+    "min": 43,
+    "max": 43
+   },
+   "apiRequests": {
+    "median": 6,
+    "min": 6,
+    "max": 6
+   },
+   "prefetches": {
+    "median": 18,
+    "min": 18,
+    "max": 18
+   }
+  }
+ },
+ "runs": [
+  {
+   "round": 1,
+   "path": "/home",
+   "name": "before",
+   "lcp": 1592,
+   "fcp": 1592,
+   "cls": 0.14565598257002316,
+   "tbt": 39,
+   "jsBytes": 274699,
+   "fontBytes": 52996,
+   "totalBytes": 413981,
+   "requests": 55,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": [
+    {
+     "at": 3817,
+     "value": 0.028829091889220816,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    },
+    {
+     "at": 4390,
+     "value": 0.11682689068080233,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "path": "/home",
+   "name": "after",
+   "lcp": 1452,
+   "fcp": 1452,
+   "cls": 0,
+   "tbt": 33,
+   "jsBytes": 234311,
+   "fontBytes": 0,
+   "totalBytes": 319879,
+   "requests": 54,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": []
+  },
+  {
+   "round": 1,
+   "path": "/courses/28",
+   "name": "before",
+   "lcp": 4312,
+   "fcp": 1564,
+   "cls": 0.03660087806445705,
+   "tbt": 246,
+   "jsBytes": 382840,
+   "fontBytes": 52996,
+   "totalBytes": 515286,
+   "requests": 54,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 4296,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"12-1612-1712-1812-1912-2\""
+     ]
+    },
+    {
+     "at": 4596,
+     "value": 0.016245747469215047,
+     "moved": [
+      "svg \"12-1612-1712-1812-1912-2\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "path": "/courses/28",
+   "name": "after",
+   "lcp": 3292,
+   "fcp": 1464,
+   "cls": 0.03660087806445705,
+   "tbt": 140,
+   "jsBytes": 343275,
+   "fontBytes": 0,
+   "totalBytes": 420533,
+   "requests": 53,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 3279,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"\""
+     ]
+    },
+    {
+     "at": 3360,
+     "value": 0.016245747469215047,
+     "moved": [
+      "div \"\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "path": "/ranking",
+   "name": "before",
+   "lcp": 3928,
+   "fcp": 1584,
+   "cls": 0,
+   "tbt": 49,
+   "jsBytes": 271402,
+   "fontBytes": 52996,
+   "totalBytes": 429057,
+   "requests": 74,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 1,
+   "path": "/ranking",
+   "name": "after",
+   "lcp": 3408,
+   "fcp": 1500,
+   "cls": 0,
+   "tbt": 40,
+   "jsBytes": 231003,
+   "fontBytes": 0,
+   "totalBytes": 333717,
+   "requests": 73,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 1,
+   "path": "/login",
+   "name": "before",
+   "lcp": 1596,
+   "fcp": 1596,
+   "cls": 0,
+   "tbt": 51,
+   "jsBytes": 257013,
+   "fontBytes": 52996,
+   "totalBytes": 374385,
+   "requests": 37,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 1,
+   "path": "/login",
+   "name": "after",
+   "lcp": 1464,
+   "fcp": 1464,
+   "cls": 0,
+   "tbt": 36,
+   "jsBytes": 216658,
+   "fontBytes": 0,
+   "totalBytes": 279559,
+   "requests": 36,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 1,
+   "path": "/pricing",
+   "name": "before",
+   "lcp": 1588,
+   "fcp": 1588,
+   "cls": 0.0015141586885819944,
+   "tbt": 90,
+   "jsBytes": 274699,
+   "fontBytes": 52996,
+   "totalBytes": 397378,
+   "requests": 44,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3834,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 1,
+   "path": "/pricing",
+   "name": "after",
+   "lcp": 1544,
+   "fcp": 1544,
+   "cls": 0.0015141586885819944,
+   "tbt": 74,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 302520,
+   "requests": 43,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3362,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "path": "/home",
+   "name": "after",
+   "lcp": 1464,
+   "fcp": 1464,
+   "cls": 0,
+   "tbt": 46,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 319874,
+   "requests": 54,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": []
+  },
+  {
+   "round": 2,
+   "path": "/home",
+   "name": "before",
+   "lcp": 1588,
+   "fcp": 1588,
+   "cls": 0.14565598257002316,
+   "tbt": 45,
+   "jsBytes": 274699,
+   "fontBytes": 52996,
+   "totalBytes": 413977,
+   "requests": 55,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": [
+    {
+     "at": 3822,
+     "value": 0.028829091889220816,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    },
+    {
+     "at": 4398,
+     "value": 0.11682689068080233,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "path": "/courses/28",
+   "name": "after",
+   "lcp": 3280,
+   "fcp": 1464,
+   "cls": 0.03660087806445705,
+   "tbt": 135,
+   "jsBytes": 343281,
+   "fontBytes": 0,
+   "totalBytes": 420539,
+   "requests": 53,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 3267,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"\""
+     ]
+    },
+    {
+     "at": 3353,
+     "value": 0.016245747469215047,
+     "moved": [
+      "div \"\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "path": "/courses/28",
+   "name": "before",
+   "lcp": 4312,
+   "fcp": 1568,
+   "cls": 0.03660087806445705,
+   "tbt": 181,
+   "jsBytes": 382834,
+   "fontBytes": 52996,
+   "totalBytes": 515280,
+   "requests": 54,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 4296,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"12-1612-1712-1812-1912-2\""
+     ]
+    },
+    {
+     "at": 4559,
+     "value": 0.016245747469215047,
+     "moved": [
+      "svg \"12-1612-1712-1812-1912-2\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "path": "/ranking",
+   "name": "after",
+   "lcp": 3384,
+   "fcp": 1468,
+   "cls": 0,
+   "tbt": 34,
+   "jsBytes": 231003,
+   "fontBytes": 0,
+   "totalBytes": 333717,
+   "requests": 73,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 2,
+   "path": "/ranking",
+   "name": "before",
+   "lcp": 3904,
+   "fcp": 1576,
+   "cls": 0,
+   "tbt": 43,
+   "jsBytes": 271402,
+   "fontBytes": 52996,
+   "totalBytes": 429059,
+   "requests": 74,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 2,
+   "path": "/login",
+   "name": "after",
+   "lcp": 1464,
+   "fcp": 1464,
+   "cls": 0,
+   "tbt": 30,
+   "jsBytes": 216658,
+   "fontBytes": 0,
+   "totalBytes": 279559,
+   "requests": 36,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 2,
+   "path": "/login",
+   "name": "before",
+   "lcp": 1576,
+   "fcp": 1576,
+   "cls": 0,
+   "tbt": 39,
+   "jsBytes": 257013,
+   "fontBytes": 52996,
+   "totalBytes": 374385,
+   "requests": 37,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 2,
+   "path": "/pricing",
+   "name": "after",
+   "lcp": 1488,
+   "fcp": 1488,
+   "cls": 0.0015141586885819944,
+   "tbt": 38,
+   "jsBytes": 234311,
+   "fontBytes": 0,
+   "totalBytes": 302526,
+   "requests": 43,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3293,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "path": "/pricing",
+   "name": "before",
+   "lcp": 1580,
+   "fcp": 1580,
+   "cls": 0.0015141586885819944,
+   "tbt": 39,
+   "jsBytes": 274705,
+   "fontBytes": 52996,
+   "totalBytes": 397384,
+   "requests": 44,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3791,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "path": "/home",
+   "name": "before",
+   "lcp": 1576,
+   "fcp": 1576,
+   "cls": 0.14565598257002316,
+   "tbt": 40,
+   "jsBytes": 274705,
+   "fontBytes": 52996,
+   "totalBytes": 413983,
+   "requests": 55,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": [
+    {
+     "at": 3807,
+     "value": 0.028829091889220816,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    },
+    {
+     "at": 4381,
+     "value": 0.11682689068080233,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "path": "/home",
+   "name": "after",
+   "lcp": 1456,
+   "fcp": 1456,
+   "cls": 0,
+   "tbt": 32,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 319877,
+   "requests": 54,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": []
+  },
+  {
+   "round": 3,
+   "path": "/courses/28",
+   "name": "before",
+   "lcp": 4480,
+   "fcp": 1580,
+   "cls": 0.03660087806445705,
+   "tbt": 210,
+   "jsBytes": 382828,
+   "fontBytes": 52996,
+   "totalBytes": 515274,
+   "requests": 54,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 4467,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"12-1612-1712-1812-1912-2\""
+     ]
+    },
+    {
+     "at": 4567,
+     "value": 0.016245747469215047,
+     "moved": [
+      "svg \"12-1612-1712-1812-1912-2\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "path": "/courses/28",
+   "name": "after",
+   "lcp": 3268,
+   "fcp": 1468,
+   "cls": 0.03660087806445705,
+   "tbt": 106,
+   "jsBytes": 343275,
+   "fontBytes": 0,
+   "totalBytes": 420533,
+   "requests": 53,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 3253,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"\""
+     ]
+    },
+    {
+     "at": 3335,
+     "value": 0.016245747469215047,
+     "moved": [
+      "div \"\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "path": "/ranking",
+   "name": "before",
+   "lcp": 3904,
+   "fcp": 1572,
+   "cls": 0,
+   "tbt": 36,
+   "jsBytes": 271414,
+   "fontBytes": 52996,
+   "totalBytes": 429070,
+   "requests": 74,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 3,
+   "path": "/ranking",
+   "name": "after",
+   "lcp": 3360,
+   "fcp": 1472,
+   "cls": 0,
+   "tbt": 27,
+   "jsBytes": 231009,
+   "fontBytes": 0,
+   "totalBytes": 333726,
+   "requests": 73,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 3,
+   "path": "/login",
+   "name": "before",
+   "lcp": 1564,
+   "fcp": 1564,
+   "cls": 0,
+   "tbt": 32,
+   "jsBytes": 257013,
+   "fontBytes": 52996,
+   "totalBytes": 374385,
+   "requests": 37,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 3,
+   "path": "/login",
+   "name": "after",
+   "lcp": 1472,
+   "fcp": 1472,
+   "cls": 0,
+   "tbt": 26,
+   "jsBytes": 216658,
+   "fontBytes": 0,
+   "totalBytes": 279559,
+   "requests": 36,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 3,
+   "path": "/pricing",
+   "name": "before",
+   "lcp": 1580,
+   "fcp": 1580,
+   "cls": 0.0015141586885819944,
+   "tbt": 42,
+   "jsBytes": 274705,
+   "fontBytes": 52996,
+   "totalBytes": 397384,
+   "requests": 44,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3811,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "path": "/pricing",
+   "name": "after",
+   "lcp": 1472,
+   "fcp": 1472,
+   "cls": 0.0015141586885819944,
+   "tbt": 29,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 302520,
+   "requests": 43,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3286,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "path": "/home",
+   "name": "after",
+   "lcp": 1472,
+   "fcp": 1472,
+   "cls": 0,
+   "tbt": 40,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 319882,
+   "requests": 54,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": []
+  },
+  {
+   "round": 4,
+   "path": "/home",
+   "name": "before",
+   "lcp": 1576,
+   "fcp": 1576,
+   "cls": 0.14565598257002316,
+   "tbt": 54,
+   "jsBytes": 274699,
+   "fontBytes": 52996,
+   "totalBytes": 413979,
+   "requests": 55,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": [
+    {
+     "at": 3813,
+     "value": 0.028829091889220816,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    },
+    {
+     "at": 4389,
+     "value": 0.11682689068080233,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "path": "/courses/28",
+   "name": "after",
+   "lcp": 3276,
+   "fcp": 1460,
+   "cls": 0.03660087806445705,
+   "tbt": 122,
+   "jsBytes": 343275,
+   "fontBytes": 0,
+   "totalBytes": 420533,
+   "requests": 53,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 3262,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"\""
+     ]
+    },
+    {
+     "at": 3356,
+     "value": 0.016245747469215047,
+     "moved": [
+      "div \"\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "path": "/courses/28",
+   "name": "before",
+   "lcp": 4512,
+   "fcp": 1568,
+   "cls": 0.03660087806445705,
+   "tbt": 233,
+   "jsBytes": 382828,
+   "fontBytes": 52996,
+   "totalBytes": 515274,
+   "requests": 54,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 4496,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"12-1612-1712-1812-1912-2\""
+     ]
+    },
+    {
+     "at": 4608,
+     "value": 0.016245747469215047,
+     "moved": [
+      "svg \"12-1612-1712-1812-1912-2\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "path": "/ranking",
+   "name": "after",
+   "lcp": 3384,
+   "fcp": 1472,
+   "cls": 0,
+   "tbt": 27,
+   "jsBytes": 231003,
+   "fontBytes": 0,
+   "totalBytes": 333722,
+   "requests": 73,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 4,
+   "path": "/ranking",
+   "name": "before",
+   "lcp": 3924,
+   "fcp": 1608,
+   "cls": 0,
+   "tbt": 68,
+   "jsBytes": 271402,
+   "fontBytes": 52996,
+   "totalBytes": 429060,
+   "requests": 74,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 4,
+   "path": "/login",
+   "name": "after",
+   "lcp": 1520,
+   "fcp": 1520,
+   "cls": 0,
+   "tbt": 95,
+   "jsBytes": 216658,
+   "fontBytes": 0,
+   "totalBytes": 279559,
+   "requests": 36,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 4,
+   "path": "/login",
+   "name": "before",
+   "lcp": 1592,
+   "fcp": 1592,
+   "cls": 0,
+   "tbt": 82,
+   "jsBytes": 257013,
+   "fontBytes": 52996,
+   "totalBytes": 374385,
+   "requests": 37,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 4,
+   "path": "/pricing",
+   "name": "after",
+   "lcp": 1536,
+   "fcp": 1536,
+   "cls": 0.0015141586885819944,
+   "tbt": 117,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 302520,
+   "requests": 43,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3403,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "path": "/pricing",
+   "name": "before",
+   "lcp": 1644,
+   "fcp": 1644,
+   "cls": 0.0015141586885819944,
+   "tbt": 116,
+   "jsBytes": 274699,
+   "fontBytes": 52996,
+   "totalBytes": 397386,
+   "requests": 44,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3846,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "path": "/home",
+   "name": "before",
+   "lcp": 1588,
+   "fcp": 1588,
+   "cls": 0.14565598257002316,
+   "tbt": 72,
+   "jsBytes": 274699,
+   "fontBytes": 52996,
+   "totalBytes": 413978,
+   "requests": 55,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": [
+    {
+     "at": 3836,
+     "value": 0.028829091889220816,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    },
+    {
+     "at": 4422,
+     "value": 0.11682689068080233,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "path": "/home",
+   "name": "after",
+   "lcp": 1552,
+   "fcp": 1552,
+   "cls": 0,
+   "tbt": 170,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 319875,
+   "requests": 54,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": []
+  },
+  {
+   "round": 5,
+   "path": "/courses/28",
+   "name": "before",
+   "lcp": 4356,
+   "fcp": 1592,
+   "cls": 0.03660087806445705,
+   "tbt": 321,
+   "jsBytes": 382828,
+   "fontBytes": 52996,
+   "totalBytes": 515274,
+   "requests": 54,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 4341,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"12-1612-1712-1812-1912-2\""
+     ]
+    },
+    {
+     "at": 4610,
+     "value": 0.016245747469215047,
+     "moved": [
+      "svg \"12-1612-1712-1812-1912-2\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "path": "/courses/28",
+   "name": "after",
+   "lcp": 3360,
+   "fcp": 1464,
+   "cls": 0.04365372952781142,
+   "tbt": 227,
+   "jsBytes": 343275,
+   "fontBytes": 0,
+   "totalBytes": 420533,
+   "requests": 53,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 3350,
+     "value": 0.04365372952781142,
+     "moved": [
+      "div \"\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "path": "/ranking",
+   "name": "before",
+   "lcp": 3904,
+   "fcp": 1580,
+   "cls": 0,
+   "tbt": 53,
+   "jsBytes": 271420,
+   "fontBytes": 52996,
+   "totalBytes": 429073,
+   "requests": 74,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 5,
+   "path": "/ranking",
+   "name": "after",
+   "lcp": 3472,
+   "fcp": 1500,
+   "cls": 0,
+   "tbt": 67,
+   "jsBytes": 231003,
+   "fontBytes": 0,
+   "totalBytes": 333723,
+   "requests": 73,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 5,
+   "path": "/login",
+   "name": "before",
+   "lcp": 1604,
+   "fcp": 1604,
+   "cls": 0,
+   "tbt": 90,
+   "jsBytes": 257013,
+   "fontBytes": 52996,
+   "totalBytes": 374385,
+   "requests": 37,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 5,
+   "path": "/login",
+   "name": "after",
+   "lcp": 1548,
+   "fcp": 1548,
+   "cls": 0,
+   "tbt": 123,
+   "jsBytes": 216658,
+   "fontBytes": 0,
+   "totalBytes": 279559,
+   "requests": 36,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 5,
+   "path": "/pricing",
+   "name": "before",
+   "lcp": 1600,
+   "fcp": 1600,
+   "cls": 0.0015141586885819944,
+   "tbt": 64,
+   "jsBytes": 274699,
+   "fontBytes": 52996,
+   "totalBytes": 397378,
+   "requests": 44,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3866,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "path": "/pricing",
+   "name": "after",
+   "lcp": 1512,
+   "fcp": 1512,
+   "cls": 0.0015141586885819944,
+   "tbt": 50,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 302520,
+   "requests": 43,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3345,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "path": "/home",
+   "name": "after",
+   "lcp": 1472,
+   "fcp": 1472,
+   "cls": 0,
+   "tbt": 36,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 319874,
+   "requests": 54,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": []
+  },
+  {
+   "round": 6,
+   "path": "/home",
+   "name": "before",
+   "lcp": 1604,
+   "fcp": 1604,
+   "cls": 0.14565598257002316,
+   "tbt": 66,
+   "jsBytes": 274699,
+   "fontBytes": 52996,
+   "totalBytes": 413977,
+   "requests": 55,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": [
+    {
+     "at": 3848,
+     "value": 0.028829091889220816,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    },
+    {
+     "at": 4416,
+     "value": 0.11682689068080233,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "path": "/courses/28",
+   "name": "after",
+   "lcp": 3284,
+   "fcp": 1468,
+   "cls": 0.03660087806445705,
+   "tbt": 142,
+   "jsBytes": 343275,
+   "fontBytes": 0,
+   "totalBytes": 420533,
+   "requests": 53,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 3268,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"\""
+     ]
+    },
+    {
+     "at": 3347,
+     "value": 0.016245747469215047,
+     "moved": [
+      "div \"\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "path": "/courses/28",
+   "name": "before",
+   "lcp": 4624,
+   "fcp": 1580,
+   "cls": 0.03660087806445705,
+   "tbt": 377,
+   "jsBytes": 382828,
+   "fontBytes": 52996,
+   "totalBytes": 515274,
+   "requests": 54,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 4608,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"12-1612-1712-1812-1912-2\""
+     ]
+    },
+    {
+     "at": 4731,
+     "value": 0.016245747469215047,
+     "moved": [
+      "svg \"12-1612-1712-1812-1912-2\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "path": "/ranking",
+   "name": "after",
+   "lcp": 3412,
+   "fcp": 1492,
+   "cls": 0,
+   "tbt": 38,
+   "jsBytes": 231003,
+   "fontBytes": 0,
+   "totalBytes": 333723,
+   "requests": 73,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 6,
+   "path": "/ranking",
+   "name": "before",
+   "lcp": 3896,
+   "fcp": 1588,
+   "cls": 0,
+   "tbt": 33,
+   "jsBytes": 271402,
+   "fontBytes": 52996,
+   "totalBytes": 429061,
+   "requests": 74,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 6,
+   "path": "/login",
+   "name": "after",
+   "lcp": 1468,
+   "fcp": 1468,
+   "cls": 0,
+   "tbt": 42,
+   "jsBytes": 216658,
+   "fontBytes": 0,
+   "totalBytes": 279559,
+   "requests": 36,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 6,
+   "path": "/login",
+   "name": "before",
+   "lcp": 1560,
+   "fcp": 1560,
+   "cls": 0,
+   "tbt": 25,
+   "jsBytes": 257013,
+   "fontBytes": 52996,
+   "totalBytes": 374385,
+   "requests": 37,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 6,
+   "path": "/pricing",
+   "name": "after",
+   "lcp": 1480,
+   "fcp": 1480,
+   "cls": 0.0015141586885819944,
+   "tbt": 35,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 302520,
+   "requests": 43,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3303,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 6,
+   "path": "/pricing",
+   "name": "before",
+   "lcp": 1604,
+   "fcp": 1604,
+   "cls": 0.0015141586885819944,
+   "tbt": 48,
+   "jsBytes": 274699,
+   "fontBytes": 52996,
+   "totalBytes": 397378,
+   "requests": 44,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3805,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "path": "/home",
+   "name": "before",
+   "lcp": 1592,
+   "fcp": 1592,
+   "cls": 0.14565598257002316,
+   "tbt": 48,
+   "jsBytes": 274699,
+   "fontBytes": 52996,
+   "totalBytes": 413979,
+   "requests": 55,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": [
+    {
+     "at": 3824,
+     "value": 0.028829091889220816,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    },
+    {
+     "at": 4398,
+     "value": 0.11682689068080233,
+     "moved": [
+      "section \"회원권 최저가 비교거래소별 최신 시세 기준최\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "path": "/home",
+   "name": "after",
+   "lcp": 1448,
+   "fcp": 1448,
+   "cls": 0,
+   "tbt": 40,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 319873,
+   "requests": 54,
+   "apiRequests": 8,
+   "prefetches": 27,
+   "lcpElement": "h1 \"골프 회원권 최저가 찾기\"",
+   "shifts": []
+  },
+  {
+   "round": 7,
+   "path": "/courses/28",
+   "name": "before",
+   "lcp": 4484,
+   "fcp": 1572,
+   "cls": 0.03660087806445705,
+   "tbt": 202,
+   "jsBytes": 382834,
+   "fontBytes": 52996,
+   "totalBytes": 515280,
+   "requests": 54,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 4466,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"12-1612-1712-1812-1912-2\""
+     ]
+    },
+    {
+     "at": 4580,
+     "value": 0.016245747469215047,
+     "moved": [
+      "svg \"12-1612-1712-1812-1912-2\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "path": "/courses/28",
+   "name": "after",
+   "lcp": 3304,
+   "fcp": 1472,
+   "cls": 0.03660087806445705,
+   "tbt": 151,
+   "jsBytes": 343281,
+   "fontBytes": 0,
+   "totalBytes": 420539,
+   "requests": 53,
+   "apiRequests": 7,
+   "prefetches": 25,
+   "lcpElement": "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+   "shifts": [
+    {
+     "at": 3290,
+     "value": 0.020355130595242,
+     "moved": [
+      "div \"\""
+     ]
+    },
+    {
+     "at": 3363,
+     "value": 0.016245747469215047,
+     "moved": [
+      "div \"\"",
+      "p \"지금 보이는 구간은 최근 7일입니다. 더 긴\"",
+      "div \"1일1주1개월3개월1년\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "path": "/ranking",
+   "name": "before",
+   "lcp": 3888,
+   "fcp": 1580,
+   "cls": 0,
+   "tbt": 65,
+   "jsBytes": 271402,
+   "fontBytes": 52996,
+   "totalBytes": 429058,
+   "requests": 74,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 7,
+   "path": "/ranking",
+   "name": "after",
+   "lcp": 3360,
+   "fcp": 1464,
+   "cls": 0,
+   "tbt": 21,
+   "jsBytes": 231003,
+   "fontBytes": 0,
+   "totalBytes": 333715,
+   "requests": 73,
+   "apiRequests": 6,
+   "prefetches": 49,
+   "lcpElement": "p \"측정용골프장10\"",
+   "shifts": []
+  },
+  {
+   "round": 7,
+   "path": "/login",
+   "name": "before",
+   "lcp": 1560,
+   "fcp": 1560,
+   "cls": 0,
+   "tbt": 45,
+   "jsBytes": 257019,
+   "fontBytes": 52996,
+   "totalBytes": 374391,
+   "requests": 37,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 7,
+   "path": "/login",
+   "name": "after",
+   "lcp": 1452,
+   "fcp": 1452,
+   "cls": 0,
+   "tbt": 30,
+   "jsBytes": 216664,
+   "fontBytes": 0,
+   "totalBytes": 279565,
+   "requests": 36,
+   "apiRequests": 2,
+   "prefetches": 18,
+   "lcpElement": "h1 \"MembershipFlow\"",
+   "shifts": []
+  },
+  {
+   "round": 7,
+   "path": "/pricing",
+   "name": "before",
+   "lcp": 1588,
+   "fcp": 1588,
+   "cls": 0.0015141586885819944,
+   "tbt": 32,
+   "jsBytes": 274699,
+   "fontBytes": 52996,
+   "totalBytes": 397378,
+   "requests": 44,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3796,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  },
+  {
+   "round": 7,
+   "path": "/pricing",
+   "name": "after",
+   "lcp": 1480,
+   "fcp": 1480,
+   "cls": 0.0015141586885819944,
+   "tbt": 35,
+   "jsBytes": 234305,
+   "fontBytes": 0,
+   "totalBytes": 302520,
+   "requests": 43,
+   "apiRequests": 6,
+   "prefetches": 18,
+   "lcpElement": "h1 \"원하는 회원권 가격을 놓치지 마세요\"",
+   "shifts": [
+    {
+     "at": 3291,
+     "value": 0.0015141586885819944,
+     "moved": [
+      "section \"결제 및 해지 안내• 카드 인증 완료 후 선\""
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 import { apiClient } from './client'
 import type { Alert } from '@/lib/types'
 import { alertSchema } from './schemas'
-import { z } from 'zod'
+import * as z from 'zod'
 
 export const alertsApi = {
   getList(): Promise<Alert[]> {

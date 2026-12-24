@@ -29,7 +29,7 @@ export default function PricingPage() {
   return (
     <>
       <Header title="구독 상품" />
-      <main className="px-4 pb-12 pt-2 lg:px-8">
+      <div className="px-4 pb-12 pt-2 lg:px-8">
         <section className="rounded-3xl bg-blue-50 px-5 py-6 text-center">
           <p className="text-xs font-semibold text-blue-600">MembershipFlow 유료 구독</p>
           <h1 className="mt-2 text-2xl font-extrabold text-gray-900">원하는 회원권 가격을 놓치지 마세요</h1>
@@ -124,7 +124,7 @@ export default function PricingPage() {
             </a>
           )
         )}
-      </main>
+      </div>
     </>
   )
 }

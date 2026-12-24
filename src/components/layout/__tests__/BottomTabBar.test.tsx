@@ -22,6 +22,12 @@ describe('BottomTabBar', () => {
     expect(homeLink).toHaveClass('text-blue-600')
   })
 
+  it('현재 경로의 탭만 현재 화면으로 알린다', () => {
+    render(<BottomTabBar />)
+    expect(screen.getByRole('link', { name: '홈' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: '랭킹' })).not.toHaveAttribute('aria-current')
+  })
+
   it('각 탭은 올바른 href를 가진다', () => {
     render(<BottomTabBar />)
     expect(screen.getByText('랭킹').closest('a')).toHaveAttribute('href', '/ranking')

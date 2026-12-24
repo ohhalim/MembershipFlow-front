@@ -1,21 +1,19 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { Heart, ChevronLeft, ExternalLink, MapPin } from 'lucide-react'
-import {
-  LineChart, Line, XAxis, YAxis, Tooltip,
-  ResponsiveContainer, CartesianGrid,
-} from 'recharts'
 import { Header } from '@/components/layout/Header'
 import { Badge } from '@/components/ui/Badge'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { RetryNotice } from '@/components/ui/RetryNotice'
 import { ChoiceButton } from '@/components/ui/ChoiceButton'
+import type { PriceChartProps } from '@/components/course/PriceChart'
 import { isNotFound, useCourseDetail, usePriceHistory } from '@/lib/hooks/useCourses'
 import { useWatchlist } from '@/lib/hooks/useWatchlist'
-import { formatPrice, formatPriceCompact, formatChangeRate, changeRateColor, formatCategory, formatCollectedAt, formatStaleness, isStale } from '@/lib/utils'
+import { formatPrice, formatChangeRate, changeRateColor, formatCategory, formatCollectedAt, formatStaleness, isStale } from '@/lib/utils'
 import { cn } from '@/lib/cn'
 import type { ChartPeriod, CourseInfo } from '@/lib/types'
 import { courseDisplayMeta, courseDisplayTitle } from '@/lib/courseDisplay'
@@ -23,7 +21,6 @@ import { useAuth } from '@/lib/auth'
 import { ApiError } from '@/lib/api/client'
 import { proposalErrorMessage } from '@/lib/api/agent'
 import { rememberPostLoginPath } from '@/lib/postLoginRedirect'
-import { calculatePriceChartDomain } from '@/lib/priceChart'
 import { lowPriceNotice } from '@/lib/lowPriceNotice'
 import { streetAddress } from '@/lib/courseInfo'
 
@@ -34,6 +31,33 @@ const PERIODS: { label: string; value: ChartPeriod }[] = [
   { label: '3개월', value: '3m' },
   { label: '1년', value: '1y' },
 ]
+
+function ChartFailure({ message, onRetry }: { message: string; onRetry: () => unknown }) {
+  return (
+    <div role="alert" className="flex h-full flex-col items-center justify-center gap-2 text-sm text-gray-500">
+      <p>{message}</p>
+      <button
+        type="button"
+        onClick={() => { void onRetry() }}
+        className="min-h-11 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700"
+      >
+        다시 시도
+      </button>
+    </div>
+  )
+}
+
+function ChartUnavailable() {
+  return <ChartFailure message="차트를 불러오지 못했습니다." onRetry={() => window.location.reload()} />
+}
+
+const loadPriceChart = () =>
+  import('@/components/course/PriceChart').catch(() => ({ default: ChartUnavailable }))
+
+const PriceChart = dynamic<PriceChartProps>(loadPriceChart, {
+  ssr: false,
+  loading: () => <Skeleton className="w-full h-full rounded-xl" />,
+})
 
 interface WatchNotice {
   message: string
@@ -62,13 +86,16 @@ export function CourseDetailClient() {
   const watchlistItem = watchlist?.find((w) => w.courseId === id)
   const isWatched = !!watchlistItem
   const history = priceChart?.points
-  const priceChartDomain = calculatePriceChartDomain(history)
   const sources = [...(course?.sources ?? [])].sort(
     (a, b) => Number(b.isLowest) - Number(a.isLowest) || a.price - b.price,
   )
   const lowestSources = sources.filter((source) => source.isLowest)
   const priceNotice = lowPriceNotice(sources.map((source) => source.price))
   const collectedAt = course?.updatedAt ? formatCollectedAt(course.updatedAt) : null
+
+  useEffect(() => {
+    void loadPriceChart()
+  }, [])
 
   async function handleToggleWatchlist() {
     if (!isAuthenticated) {
@@ -216,7 +243,7 @@ export function CourseDetailClient() {
         ) : null}
 
         {/* 기간 선택 */}
-        <div className="flex gap-1 mb-2">
+        <div className="flex flex-wrap gap-1 mb-2">
           {PERIODS.map(({ label, value }) => (
             <ChoiceButton
               key={value}
@@ -246,53 +273,13 @@ export function CourseDetailClient() {
           {historyLoading ? (
             <Skeleton className="w-full h-full rounded-xl" />
           ) : historyError ? (
-            <div role="alert" className="flex h-full flex-col items-center justify-center gap-2 text-sm text-gray-500">
-              <p>시세를 불러오지 못했습니다.</p>
-              <button
-                type="button"
-                onClick={() => retryPriceHistory()}
-                className="min-h-11 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700"
-              >
-                다시 시도
-              </button>
-            </div>
+            <ChartFailure message="시세를 불러오지 못했습니다." onRetry={retryPriceHistory} />
           ) : !history?.length ? (
             <div className="flex h-full items-center justify-center text-sm text-gray-500">
               선택한 기간의 시세 데이터가 없습니다.
             </div>
           ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={history} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis
-                  dataKey="date"
-                  tick={{ fontSize: 12, fill: '#6a7282' }}
-                  tickFormatter={(v) => v.slice(5)}
-                  interval="preserveStartEnd"
-                />
-                <YAxis
-                  domain={priceChartDomain}
-                  allowDataOverflow
-                  tickCount={6}
-                  tick={{ fontSize: 12, fill: '#6a7282' }}
-                  tickFormatter={(v) => formatPriceCompact(v)}
-                  width={56}
-                />
-                <Tooltip
-                  formatter={(value) => [formatPrice(Number(value)), '시세']}
-                  labelFormatter={(label) => label}
-                  contentStyle={{ fontSize: 12, borderRadius: 8 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="price"
-                  stroke="#3b82f6"
-                  strokeWidth={2}
-                  dot={history.length === 1 ? { r: 4, fill: '#3b82f6' } : false}
-                  activeDot={{ r: 4 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <PriceChart points={history} />
           )}
         </div>
 
