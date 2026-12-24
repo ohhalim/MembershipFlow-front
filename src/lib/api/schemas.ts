@@ -225,6 +225,7 @@ export const agentProposalSchema = z.object({
   currentPrice: z.number().nullable(),
   watchlistId: z.number().nullable(),
   subscriber: z.boolean(),
+  membershipType: nullableText.optional(),
 })
 
 export const agentChangeSchema = z.object({
@@ -234,6 +235,7 @@ export const agentChangeSchema = z.object({
   courseName: z.string(),
   targetPrice: z.number().nullable(),
   alertEnabled: z.boolean(),
+  membershipType: nullableText.optional(),
 })
 
 export const agentChatResponseSchema = z.object({
