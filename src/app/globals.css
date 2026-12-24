@@ -18,6 +18,12 @@ body {
   overflow-wrap: break-word;
 }
 
+@media (width < 64rem) {
+  html:has([data-bottom-tabs]) {
+    scroll-padding-bottom: 4.5rem;
+  }
+}
+
 @keyframes stamp {
   0% { transform: scale(1.6); opacity: 0; }
   60% { transform: scale(0.9); opacity: 1; }
