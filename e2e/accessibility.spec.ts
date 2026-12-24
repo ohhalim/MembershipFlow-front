@@ -72,9 +72,9 @@ const RESPONSES: Record<string, unknown> = {
   },
 }
 
-async function openAsSubscriber(page: Page, path: string) {
+async function openAsSubscriber(page: Page, path: string, overrides: Record<string, unknown> = {}) {
   await page.route('**/api/v1/**', async (route) => {
-    const body = RESPONSES[new URL(route.request().url()).pathname]
+    const body = { ...RESPONSES, ...overrides }[new URL(route.request().url()).pathname]
     await route.fulfill(body === undefined
       ? { status: 404, json: { code: 'NOT_FOUND', message: 'mock 없음' } }
       : { json: body })
@@ -104,8 +104,64 @@ for (const [path, content] of PAGES) {
   })
 }
 
+const PUBLIC_PAGES: [string, string][] = [
+  ['/pricing', '원하는 회원권 가격을 놓치지 마세요'],
+  ['/terms', '이용약관'],
+  ['/refund', '환불정책'],
+  ['/privacy', '개인정보처리방침'],
+]
+
+for (const [path, content] of [...PAGES, ...PUBLIC_PAGES]) {
+  test(`${path} 화면의 본문 영역은 하나다`, async ({ page }) => {
+    await openAsSubscriber(page, path)
+    await expect(page.getByRole('main').getByText(content).first()).toBeVisible()
+    await expect(page.getByRole('main')).toHaveCount(1)
+  })
+}
+
 test.describe('휴대폰', () => {
   test.use({ viewport: { width: 390, height: 844 } })
+
+  test('화면 끝까지 내리면 푸터 링크가 하단 탭에 가리지 않는다', async ({ page }) => {
+    await openAsSubscriber(page, '/pricing')
+    const link = page.getByRole('contentinfo').getByRole('link', { name: '환불정책' })
+    test.skip(await link.count() === 0, '사업자 정보 없이 빌드하면 푸터가 없다')
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+
+    const [footerLink, tabs] = await Promise.all([link.boundingBox(), page.getByRole('navigation').boundingBox()])
+    expect(footerLink!.y + footerLink!.height).toBeLessThanOrEqual(tabs!.y)
+  })
+
+  test('Tab으로 옮긴 초점이 하단 탭 뒤로 숨지 않는다', async ({ page }) => {
+    await openAsSubscriber(page, '/ranking', {
+      '/api/v1/courses/ranking': {
+        content: Array.from({ length: 20 }, (_, index) => ({
+          rank: index + 1,
+          courseId: index + 1,
+          name: `골프장${index + 1}`,
+          region: '경기',
+          membershipType: 'REGULAR',
+          currentPrice: 100_000_000,
+          changeRate: 10,
+        })),
+        page: 0,
+        size: 20,
+        totalElements: 20,
+        hasNext: false,
+      },
+    })
+    const tabs = await page.getByRole('navigation').boundingBox()
+    const lastCourse = page.getByRole('main').getByRole('link', { name: /골프장20/ })
+    await expect(lastCourse).toBeVisible()
+    await page.getByRole('main').getByRole('link', { name: /골프장1(?!\d)/ }).focus()
+
+    for (let step = 1; step < 20; step += 1) {
+      await page.keyboard.press('Tab')
+      const bottom = await page.evaluate(() => document.activeElement!.getBoundingClientRect().bottom)
+      expect(bottom).toBeLessThanOrEqual(tabs!.y)
+    }
+    await expect(lastCourse).toBeFocused()
+  })
 
   test('알림 목록이 도우미 버튼에 가리지 않고 바깥을 누르면 닫힌다', async ({ page }) => {
     await openAsSubscriber(page, '/ranking')
@@ -133,6 +189,50 @@ test.describe('휴대폰', () => {
 
     await page.goto('/terms')
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  })
+})
+
+test('목표가 입력창의 초점 테두리가 흰 배경과 3:1 넘게 구분된다', async ({ page }) => {
+  await openAsSubscriber(page, '/watchlist')
+  const input = page.getByPlaceholder('예: 120,000,000')
+  await input.focus()
+
+  const contrast = await input.evaluate((element) => {
+    const context = document.createElement('canvas').getContext('2d')!
+    context.fillStyle = getComputedStyle(element).borderTopColor
+    context.fillRect(0, 0, 1, 1)
+    const [red, green, blue] = [...context.getImageData(0, 0, 1, 1).data]
+      .map((value) => value / 255)
+      .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+    return 1.05 / (0.2126 * red + 0.7152 * green + 0.0722 * blue + 0.05)
+  })
+  expect(contrast).toBeGreaterThanOrEqual(3)
+})
+
+test.describe('휴대폰 화면 200% 확대', () => {
+  test.use({ viewport: { width: 195, height: 422 } })
+
+  for (const [path, content] of [...PAGES, ...PUBLIC_PAGES]) {
+    test(`${path} 화면이 옆으로 넘치지 않는다`, async ({ page }) => {
+      await openAsSubscriber(page, path)
+      await expect(page.getByRole('main').getByText(content).first()).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(195)
+    })
+  }
+
+  test('로그인 화면의 서비스 이름이 잘리지 않는다', async ({ page }) => {
+    await page.route('**/api/v1/**', (route) => route.fulfill({
+      status: 401,
+      json: { code: 'UNAUTHORIZED', message: '인증이 필요합니다.' },
+    }))
+    await page.goto('/login')
+    const title = page.getByRole('heading', { name: 'MembershipFlow' })
+    expect(await title.evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      const { left, right } = range.getBoundingClientRect()
+      return left >= 0 && right <= window.innerWidth
+    })).toBe(true)
   })
 })
 

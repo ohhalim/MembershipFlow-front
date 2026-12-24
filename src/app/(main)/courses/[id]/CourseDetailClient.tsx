@@ -243,7 +243,7 @@ export function CourseDetailClient() {
         ) : null}
 
         {/* 기간 선택 */}
-        <div className="flex gap-1 mb-2">
+        <div className="flex flex-wrap gap-1 mb-2">
           {PERIODS.map(({ label, value }) => (
             <ChoiceButton
               key={value}

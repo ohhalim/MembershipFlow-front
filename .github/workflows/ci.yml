@@ -47,6 +47,12 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_API_URL: http://localhost:8080
+          NEXT_PUBLIC_BUSINESS_NAME: 테스트상점
+          NEXT_PUBLIC_BUSINESS_REGISTRATION_NUMBER: 000-00-00000
+          NEXT_PUBLIC_BUSINESS_REPRESENTATIVE: 대표자
+          NEXT_PUBLIC_BUSINESS_ADDRESS: 인천광역시 테스트로 1
+          NEXT_PUBLIC_BUSINESS_PHONE: 010-0000-0000
+          NEXT_PUBLIC_BUSINESS_EMAIL: support@example.com
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium

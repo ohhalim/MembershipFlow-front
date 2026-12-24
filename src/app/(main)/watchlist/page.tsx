@@ -230,7 +230,7 @@ export default function WatchlistPage() {
                           }))
                         }}
                         aria-describedby={typedAmount === null ? undefined : `target-price-${item.id}-hint`}
-                        className="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 text-base text-gray-900 outline-none focus:border-blue-400"
+                        className="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 text-base text-gray-900 outline-none focus:border-blue-500"
                       />
                       <button
                         type="submit"
