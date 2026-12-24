@@ -21,7 +21,7 @@ import {
   type AgentTurn,
 } from '@/lib/api/agent'
 import { ApiError } from '@/lib/api/client'
-import { formatAmount, formatPrice } from '@/lib/utils'
+import { formatAmount, formatMembershipType, formatPrice } from '@/lib/utils'
 import { cn } from '@/lib/cn'
 
 export const AGENT_GREETING =
@@ -399,6 +399,7 @@ function ProposalCard({ proposal, ...card }: CardProps & { proposal: AgentPropos
     <ConfirmCard
       {...card}
       courseName={proposal.courseName}
+      membershipType={proposal.membershipType}
       action={proposal.watchlistId !== null ? '목표가 변경' : '알림 등록'}
       savingText="저장 중…"
       savedText="등록했습니다."
@@ -421,6 +422,7 @@ function ChangeCard({ change, ...card }: CardProps & { change: AgentChange }) {
       <ConfirmCard
         {...card}
         courseName={change.courseName}
+        membershipType={change.membershipType}
         action="알림 끄기"
         savingText="끄는 중…"
         savedText="알림을 껐습니다."
@@ -436,6 +438,7 @@ function ChangeCard({ change, ...card }: CardProps & { change: AgentChange }) {
     <ConfirmCard
       {...card}
       courseName={change.courseName}
+      membershipType={change.membershipType}
       action="관심 종목에서 삭제"
       savingText="삭제 중…"
       savedText="관심 종목에서 삭제했습니다."
@@ -452,6 +455,7 @@ function ChangeCard({ change, ...card }: CardProps & { change: AgentChange }) {
 
 function ConfirmCard({
   courseName,
+  membershipType,
   action,
   savingText,
   savedText,
@@ -461,12 +465,14 @@ function ConfirmCard({
   children,
 }: CardProps & {
   courseName: string
+  membershipType?: string | null
   action: string
   savingText: string
   savedText: string
   children: ReactNode
 }) {
   const cardRef = useRef<HTMLDivElement>(null)
+  const grade = formatMembershipType(membershipType)
 
   useEffect(() => {
     if (status.error) cardRef.current?.scrollIntoView({ block: 'nearest' })
@@ -482,10 +488,13 @@ function ConfirmCard({
       ref={cardRef}
       tabIndex={-1}
       role="group"
-      aria-label={`${courseName} ${action}`}
+      aria-label={[courseName, grade, action].filter(Boolean).join(' ')}
       className="mt-2 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm outline-none"
     >
-      <p className="font-semibold text-gray-900">{courseName}</p>
+      <p className="font-semibold text-gray-900">
+        {courseName}
+        {grade && <span className="text-xs font-medium text-gray-600"> {grade}</span>}
+      </p>
       {children}
       {status.saved || status.missing ? (
         <p className="mt-2 text-xs font-medium text-blue-600">

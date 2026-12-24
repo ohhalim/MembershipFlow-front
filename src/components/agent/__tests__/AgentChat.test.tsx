@@ -239,6 +239,12 @@ describe('AgentChat', () => {
       expect(screen.getByRole('link', { name: '관심 종목 보기' })).toHaveAttribute('href', '/watchlist')
     })
 
+    it('이름이 같은 종목을 구분하도록 등급을 함께 보여 준다', async () => {
+      await showCard({ kind: 'REMOVE_WATCHLIST', courseName: '코리아', membershipType: 'SHAREHOLDER' })
+
+      expect(screen.getByRole('group', { name: '코리아 주주 관심 종목에서 삭제' })).toHaveTextContent('코리아 주주')
+    })
+
     it('연달아 눌러도 한 번만 요청하고 처리하는 동안 버튼을 잠근다', async () => {
       let finish = () => {}
       mockRemove.mockImplementation(() => new Promise<void>((resolve) => { finish = resolve }))
