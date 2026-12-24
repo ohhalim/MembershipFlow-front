@@ -1,6 +1,7 @@
 'use client'
 
 import useSWR, { useSWRConfig } from 'swr'
+import { ApiError } from '@/lib/api/client'
 import { watchlistApi } from '@/lib/api/watchlist'
 import type { WatchlistItem, WatchlistAddRequest, WatchlistUpdateRequest } from '@/lib/types'
 
@@ -33,5 +34,15 @@ export function useWatchlist(enabled = true) {
     await mutate(KEY)
   }
 
-  return { ...swr, add, update, remove }
+  async function disableAlert(id: number) {
+    const item = (await watchlistApi.getList()).find((entry) => entry.id === id)
+    if (!item) throw new ApiError(404, 'WATCHLIST_NOT_FOUND', '관심 종목을 찾을 수 없습니다')
+    return update(id, { targetPrice: item.targetPrice, alertYn: false })
+  }
+
+  async function refresh() {
+    await mutate(KEY)
+  }
+
+  return { ...swr, add, update, remove, disableAlert, refresh }
 }

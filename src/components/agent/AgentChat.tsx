@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Bot, MessageCircle, Mic, Send, Square, X } from 'lucide-react'
@@ -14,11 +14,14 @@ import {
   AGENT_MESSAGE_MAX_LENGTH,
   agentApi,
   agentErrorMessage,
+  changeErrorMessage,
   proposalErrorMessage,
+  type AgentChange,
   type AgentProposal,
   type AgentTurn,
 } from '@/lib/api/agent'
-import { formatPrice } from '@/lib/utils'
+import { ApiError } from '@/lib/api/client'
+import { formatAmount, formatPrice } from '@/lib/utils'
 import { cn } from '@/lib/cn'
 
 export const AGENT_GREETING =
@@ -55,15 +58,17 @@ interface ChatMessage {
   content: string
   failed?: boolean
   proposal?: AgentProposal
+  change?: AgentChange
 }
 
 interface ProposalStatus {
   saving: boolean
   saved: boolean
+  missing: boolean
   error: string | null
 }
 
-const IDLE_PROPOSAL: ProposalStatus = { saving: false, saved: false, error: null }
+const IDLE_PROPOSAL: ProposalStatus = { saving: false, saved: false, missing: false, error: null }
 
 function toTurns(messages: ChatMessage[]): AgentTurn[] {
   return messages.flatMap((message) =>
@@ -96,7 +101,8 @@ function AgentChatPanel() {
   const inputRef = useRef<HTMLInputElement>(null)
   const openButtonRef = useRef<HTMLButtonElement>(null)
   const returnFocus = useRef(false)
-  const { add, update } = useWatchlist(false)
+  const savingIds = useRef(new Set<number>())
+  const { add, update, remove, disableAlert, refresh } = useWatchlist(false)
 
   const appendSpeech = useCallback((text: string) => {
     setInput((current) => (current ? `${current} ${text}` : text).slice(0, AGENT_MESSAGE_MAX_LENGTH))
@@ -171,6 +177,7 @@ function AgentChatPanel() {
           role: 'assistant',
           content: response.reply,
           proposal: response.proposal ?? undefined,
+          change: response.change ?? undefined,
         },
       ])
     } catch (error) {
@@ -185,22 +192,50 @@ function AgentChatPanel() {
     }
   }
 
-  async function confirm(messageId: number, proposal: AgentProposal) {
-    setProposals((current) => ({ ...current, [messageId]: { ...IDLE_PROPOSAL, saving: true } }))
+  async function saveOnce(
+    messageId: number,
+    save: () => Promise<unknown>,
+    onError: (error: unknown) => Partial<ProposalStatus>,
+  ) {
+    if (savingIds.current.has(messageId)) return
+    savingIds.current.add(messageId)
+    const show = (status: Partial<ProposalStatus>) =>
+      setProposals((current) => ({ ...current, [messageId]: { ...IDLE_PROPOSAL, ...status } }))
+    show({ saving: true })
     try {
-      const body = { targetPrice: proposal.targetPrice, alertYn: true }
-      if (proposal.watchlistId !== null) {
-        await update(proposal.watchlistId, body)
-      } else {
-        await add({ courseId: proposal.courseId, ...body })
-      }
-      setProposals((current) => ({ ...current, [messageId]: { ...IDLE_PROPOSAL, saved: true } }))
+      await save()
+      show({ saved: true })
     } catch (error) {
-      setProposals((current) => ({
-        ...current,
-        [messageId]: { ...IDLE_PROPOSAL, error: proposalErrorMessage(error) },
-      }))
+      show(onError(error))
+    } finally {
+      savingIds.current.delete(messageId)
     }
+  }
+
+  function confirm(messageId: number, proposal: AgentProposal) {
+    const body = { targetPrice: proposal.targetPrice, alertYn: true }
+    void saveOnce(
+      messageId,
+      () =>
+        proposal.watchlistId !== null
+          ? update(proposal.watchlistId, body)
+          : add({ courseId: proposal.courseId, ...body }),
+      (error) => ({ error: proposalErrorMessage(error) }),
+    )
+  }
+
+  function confirmChange(messageId: number, change: AgentChange) {
+    void saveOnce(
+      messageId,
+      () => (change.kind === 'DISABLE_ALERT' ? disableAlert(change.watchlistId) : remove(change.watchlistId)),
+      (error) => {
+        if (error instanceof ApiError && error.status === 404) {
+          void refresh()
+          return { missing: true }
+        }
+        return { error: changeErrorMessage(change.kind, error) }
+      },
+    )
   }
 
   if (!open) {
@@ -292,6 +327,14 @@ function AgentChatPanel() {
                       onLeave={() => setOpen(false)}
                     />
                   )}
+                  {!message.proposal && message.change && (
+                    <ChangeCard
+                      change={message.change}
+                      status={proposals[message.id] ?? IDLE_PROPOSAL}
+                      onConfirm={() => confirmChange(message.id, message.change as AgentChange)}
+                      onLeave={() => setOpen(false)}
+                    />
+                  )}
                 </div>
               )}
             </div>
@@ -335,7 +378,7 @@ function AgentChatPanel() {
           </div>
           <div className="mt-1 flex justify-between gap-3 text-xs text-gray-500">
             <span role={speech.error ? 'alert' : undefined} className={cn(speech.error && 'text-red-600')}>
-              {speech.error ?? '등록은 확인 카드의 버튼을 눌러야 저장됩니다'}
+              {speech.error ?? '확인 카드의 버튼을 눌러야 반영됩니다'}
             </span>
             {remaining !== null && <span className="shrink-0">오늘 남은 횟수 {remaining}회</span>}
           </div>
@@ -345,20 +388,21 @@ function AgentChatPanel() {
   )
 }
 
-function ProposalCard({
-  proposal,
-  status,
-  onConfirm,
-  onLeave,
-}: {
-  proposal: AgentProposal
+interface CardProps {
   status: ProposalStatus
   onConfirm: () => void
   onLeave: () => void
-}) {
+}
+
+function ProposalCard({ proposal, ...card }: CardProps & { proposal: AgentProposal }) {
   return (
-    <div className="mt-2 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm">
-      <p className="font-semibold text-gray-900">{proposal.courseName}</p>
+    <ConfirmCard
+      {...card}
+      courseName={proposal.courseName}
+      action={proposal.watchlistId !== null ? '목표가 변경' : '알림 등록'}
+      savingText="저장 중…"
+      savedText="등록했습니다."
+    >
       <p className="mt-0.5 text-gray-700">목표가 {formatPrice(proposal.targetPrice)} 이하일 때 알림</p>
       {proposal.currentPrice !== null && (
         <p className="text-xs text-gray-600">현재가 {formatPrice(proposal.currentPrice)}</p>
@@ -366,16 +410,93 @@ function ProposalCard({
       {!proposal.subscriber && (
         <p className="mt-1 text-xs text-gray-600">메일 알림은 구독 회원에게 발송됩니다</p>
       )}
-      {status.saved ? (
+    </ConfirmCard>
+  )
+}
+
+function ChangeCard({ change, ...card }: CardProps & { change: AgentChange }) {
+  const target = change.targetPrice === null ? null : `목표가 ${formatAmount(change.targetPrice)}`
+  if (change.kind === 'DISABLE_ALERT') {
+    return (
+      <ConfirmCard
+        {...card}
+        courseName={change.courseName}
+        action="알림 끄기"
+        savingText="끄는 중…"
+        savedText="알림을 껐습니다."
+      >
+        <p className="mt-0.5 text-gray-700">가격 알림을 끕니다</p>
+        <p className="text-xs text-gray-600">
+          {target ? `관심 종목과 ${target}은 그대로 남습니다` : '관심 종목에는 그대로 남습니다'}
+        </p>
+      </ConfirmCard>
+    )
+  }
+  return (
+    <ConfirmCard
+      {...card}
+      courseName={change.courseName}
+      action="관심 종목에서 삭제"
+      savingText="삭제 중…"
+      savedText="관심 종목에서 삭제했습니다."
+    >
+      <p className="mt-0.5 text-gray-700">
+        삭제하면 되돌릴 수 없습니다. 목표가와 받은 알림 기록도 함께 삭제됩니다.
+      </p>
+      <p className="text-xs text-gray-600">
+        {target ?? '목표가 없음'}, 알림 {change.alertEnabled ? '켜짐' : '꺼짐'}
+      </p>
+    </ConfirmCard>
+  )
+}
+
+function ConfirmCard({
+  courseName,
+  action,
+  savingText,
+  savedText,
+  status,
+  onConfirm,
+  onLeave,
+  children,
+}: CardProps & {
+  courseName: string
+  action: string
+  savingText: string
+  savedText: string
+  children: ReactNode
+}) {
+  const cardRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (status.error) cardRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [status.error])
+
+  function handleConfirm() {
+    cardRef.current?.focus()
+    onConfirm()
+  }
+
+  return (
+    <div
+      ref={cardRef}
+      tabIndex={-1}
+      role="group"
+      aria-label={`${courseName} ${action}`}
+      className="mt-2 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm outline-none"
+    >
+      <p className="font-semibold text-gray-900">{courseName}</p>
+      {children}
+      {status.saved || status.missing ? (
         <p className="mt-2 text-xs font-medium text-blue-600">
-          등록했습니다.{' '}
+          {status.saved ? savedText : '관심 종목에서 이미 삭제된 종목입니다.'}{' '}
           <Link href="/watchlist" onClick={onLeave} className="underline">
             관심 종목 보기
           </Link>
         </p>
       ) : (
-        <Button size="sm" className="mt-2 min-h-11" onClick={onConfirm} disabled={status.saving}>
-          {status.saving ? '저장 중…' : proposal.watchlistId !== null ? '목표가 변경' : '알림 등록'}
+        <Button size="sm" className="mt-2 min-h-11" onClick={handleConfirm} disabled={status.saving}>
+          {status.saving ? savingText : action}
         </Button>
       )}
       {status.error && (

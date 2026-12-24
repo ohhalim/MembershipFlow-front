@@ -3,6 +3,7 @@ import {
   AgentError,
   agentApi,
   agentErrorMessage,
+  changeErrorMessage,
   proposalErrorMessage,
   recentTurns,
   type AgentTurn,
@@ -54,6 +55,37 @@ describe('agentApi.chat', () => {
     expect(url).toBe('/agent/chat')
     expect(init).toMatchObject({ method: 'POST', credentials: 'include' })
     expect(JSON.parse(init.body)).toEqual({ messages: turns })
+  })
+
+  it.each(['DISABLE_ALERT', 'REMOVE_WATCHLIST'])('%s 변경 제안을 등록 제안과 따로 받는다', async (kind) => {
+    const change = {
+      kind,
+      watchlistId: 55,
+      courseId: 10,
+      courseName: '레이크사이드CC',
+      targetPrice: null,
+      alertEnabled: true,
+    }
+    global.fetch = jest.fn().mockResolvedValue(jsonResponse(200, { ...reply, proposal: null, change }))
+
+    const response = await agentApi.chat([{ role: 'user', content: '레이크사이드 알림 꺼 줘' }])
+
+    expect(response.proposal).toBeNull()
+    expect(response.change).toEqual(change)
+  })
+
+  it.each([
+    ['변경 제안이 없는 예전 응답', undefined],
+    ['모르는 종류', { kind: 'PAUSE_ALERT', watchlistId: 55, courseId: 10, courseName: 'A', targetPrice: null, alertEnabled: true }],
+    ['항목이 빠진 제안', { kind: 'REMOVE_WATCHLIST', courseId: 10 }],
+  ])('%s이면 답변만 보여 주고 변경 카드는 만들지 않는다', async (_, change) => {
+    global.fetch = jest.fn().mockResolvedValue(jsonResponse(200, { ...reply, change }))
+
+    const response = await agentApi.chat([{ role: 'user', content: '안녕' }])
+
+    expect(response.reply).toBe(reply.reply)
+    expect(response.proposal).toEqual(reply.proposal)
+    expect(response.change ?? null).toBeNull()
   })
 
   it('401이면 로그인을 갱신하고 한 번 다시 보낸다', async () => {
@@ -132,5 +164,15 @@ describe('proposalErrorMessage', () => {
       '이미 관심 종목에 있습니다',
     )
     expect(proposalErrorMessage(new Error('x'))).toBe('등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.')
+  })
+})
+
+describe('changeErrorMessage', () => {
+  it('로그인 만료와 종류별 실패를 안내한다', () => {
+    const failed = new ApiError(500, 'INTERNAL_ERROR', '오류')
+
+    expect(changeErrorMessage('REMOVE_WATCHLIST', new ApiError(401, 'UNAUTHORIZED', '만료'))).toBe('로그인이 필요합니다.')
+    expect(changeErrorMessage('DISABLE_ALERT', failed)).toContain('알림을 끄지 못했습니다')
+    expect(changeErrorMessage('REMOVE_WATCHLIST', failed)).toContain('삭제하지 못했습니다')
   })
 })
