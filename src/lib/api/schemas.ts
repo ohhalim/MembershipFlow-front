@@ -225,10 +225,22 @@ export const agentProposalSchema = z.object({
   currentPrice: z.number().nullable(),
   watchlistId: z.number().nullable(),
   subscriber: z.boolean(),
+  membershipType: nullableText.optional(),
+})
+
+export const agentChangeSchema = z.object({
+  kind: z.enum(['DISABLE_ALERT', 'REMOVE_WATCHLIST']),
+  watchlistId: z.number(),
+  courseId: z.number(),
+  courseName: z.string(),
+  targetPrice: z.number().nullable(),
+  alertEnabled: z.boolean(),
+  membershipType: nullableText.optional(),
 })
 
 export const agentChatResponseSchema = z.object({
   reply: z.string(),
   proposal: agentProposalSchema.nullable(),
+  change: agentChangeSchema.nullish().catch(null),
   remaining: z.number(),
 })

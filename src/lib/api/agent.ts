@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import { ApiError, refreshSession } from './client'
 import { parseApiResponse } from './contract'
-import { agentChatResponseSchema, agentProposalSchema } from './schemas'
+import { agentChangeSchema, agentChatResponseSchema, agentProposalSchema } from './schemas'
 
 export type AgentProposal = z.infer<typeof agentProposalSchema>
+export type AgentChange = z.infer<typeof agentChangeSchema>
 export type AgentChatResponse = z.infer<typeof agentChatResponseSchema>
 
 export interface AgentTurn {
@@ -92,4 +93,11 @@ export function proposalErrorMessage(error: unknown): string {
     if (error.status === 401) return '로그인이 필요합니다.'
   }
   return '등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
+}
+
+export function changeErrorMessage(kind: AgentChange['kind'], error: unknown): string {
+  if (error instanceof ApiError && error.status === 401) return '로그인이 필요합니다.'
+  return kind === 'DISABLE_ALERT'
+    ? '알림을 끄지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
+    : '관심 종목에서 삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
 }

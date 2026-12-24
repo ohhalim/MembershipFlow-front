@@ -10,15 +10,23 @@ jobs:
   ci:
     name: Lint · Type Check · Test · Build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: PR 브랜치 흐름 검증
         if: github.event_name == 'pull_request'
-        run: bash .github/scripts/validate-pr-flow.sh "${{ github.base_ref }}" "${{ github.head_ref }}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: bash .github/scripts/validate-pr-flow.sh "$BASE_REF" "$HEAD_REF"
 
-      - uses: actions/setup-node@v4
+      - name: Frontend 응답 확인 스크립트 테스트
+        run: bash .github/scripts/wait-for-frontend-response-test.sh
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm

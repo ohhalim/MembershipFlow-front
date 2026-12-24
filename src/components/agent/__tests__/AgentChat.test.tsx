@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { AGENT_EXAMPLES, AGENT_GREETING, AUTO_OPENED_KEY, AgentChat } from '../AgentChat'
-import { AgentError, type AgentChatResponse } from '@/lib/api/agent'
+import { AgentError, type AgentChange, type AgentChatResponse } from '@/lib/api/agent'
 import { ApiError } from '@/lib/api/client'
 
 const mockUseAuth = jest.fn()
@@ -20,8 +20,17 @@ jest.mock('@/lib/hooks/useAttendance', () => ({
 
 const mockAdd = jest.fn()
 const mockUpdate = jest.fn()
+const mockRemove = jest.fn()
+const mockDisableAlert = jest.fn()
+const mockRefresh = jest.fn()
 jest.mock('@/lib/hooks/useWatchlist', () => ({
-  useWatchlist: () => ({ add: mockAdd, update: mockUpdate }),
+  useWatchlist: () => ({
+    add: mockAdd,
+    update: mockUpdate,
+    remove: mockRemove,
+    disableAlert: mockDisableAlert,
+    refresh: mockRefresh,
+  }),
 }))
 
 const mockChat = jest.fn()
@@ -44,6 +53,22 @@ function response(overrides: Partial<AgentChatResponse> = {}): AgentChatResponse
     remaining: 29,
     ...overrides,
   }
+}
+
+function changeResponse(overrides: Partial<AgentChange> = {}): AgentChatResponse {
+  return response({
+    reply: '화면의 버튼을 눌러 주세요.',
+    proposal: null,
+    change: {
+      kind: 'DISABLE_ALERT',
+      watchlistId: 55,
+      courseId: 10,
+      courseName: '레이크사이드CC',
+      targetPrice: 950_000_000,
+      alertEnabled: true,
+      ...overrides,
+    },
+  })
 }
 
 function openChat() {
@@ -74,8 +99,11 @@ class FakeRecognition {
   }
 }
 
+const mockScrollIntoView = jest.fn()
+
 beforeEach(() => {
   jest.clearAllMocks()
+  Element.prototype.scrollIntoView = mockScrollIntoView
   sessionStorage.clear()
   mockUseAuth.mockReturnValue({ isAuthenticated: true, isLoading: false })
   mockPathname.mockReturnValue('/ranking')
@@ -168,6 +196,113 @@ describe('AgentChat', () => {
 
     expect(await screen.findByText(/5개까지 등록할 수 있습니다/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '알림 등록' })).toBeEnabled()
+  })
+
+  describe('알림 끄기와 삭제 카드', () => {
+    async function showCard(overrides: Partial<AgentChange> = {}) {
+      mockChat.mockResolvedValue(changeResponse(overrides))
+      render(<AgentChat />)
+      openChat()
+      await say('레이크사이드 알림 꺼 줘')
+    }
+
+    it('알림 끄기 카드는 버튼을 눌러야 알림을 끄고 목표가가 남는다고 알린다', async () => {
+      mockDisableAlert.mockResolvedValue({})
+      await showCard()
+
+      const card = screen.getByRole('group', { name: '레이크사이드CC 알림 끄기' })
+      expect(card).toHaveTextContent('관심 종목과 목표가 9억 5,000만원은 그대로 남습니다')
+      expect(mockDisableAlert).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('button', { name: '알림 끄기' }))
+
+      expect(await screen.findByText(/알림을 껐습니다/)).toBeInTheDocument()
+      expect(mockDisableAlert).toHaveBeenCalledWith(55)
+      expect(mockRemove).not.toHaveBeenCalled()
+      expect(screen.queryByRole('button', { name: '알림 끄기' })).not.toBeInTheDocument()
+    })
+
+    it('삭제 카드는 되돌릴 수 없다고 알리고 버튼을 눌러야 삭제한다', async () => {
+      mockRemove.mockResolvedValue(undefined)
+      await showCard({ kind: 'REMOVE_WATCHLIST', targetPrice: null, alertEnabled: false })
+
+      const card = screen.getByRole('group', { name: '레이크사이드CC 관심 종목에서 삭제' })
+      expect(card).toHaveTextContent('삭제하면 되돌릴 수 없습니다. 목표가와 받은 알림 기록도 함께 삭제됩니다.')
+      expect(card).toHaveTextContent('목표가 없음, 알림 꺼짐')
+      expect(mockRemove).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('button', { name: '관심 종목에서 삭제' }))
+
+      expect(await screen.findByText(/관심 종목에서 삭제했습니다/)).toBeInTheDocument()
+      expect(mockRemove).toHaveBeenCalledWith(55)
+      expect(mockDisableAlert).not.toHaveBeenCalled()
+      expect(screen.getByRole('link', { name: '관심 종목 보기' })).toHaveAttribute('href', '/watchlist')
+    })
+
+    it('이름이 같은 종목을 구분하도록 등급을 함께 보여 준다', async () => {
+      await showCard({ kind: 'REMOVE_WATCHLIST', courseName: '코리아', membershipType: 'SHAREHOLDER' })
+
+      expect(screen.getByRole('group', { name: '코리아 주주 관심 종목에서 삭제' })).toHaveTextContent('코리아 주주')
+    })
+
+    it('연달아 눌러도 한 번만 요청하고 처리하는 동안 버튼을 잠근다', async () => {
+      let finish = () => {}
+      mockRemove.mockImplementation(() => new Promise<void>((resolve) => { finish = resolve }))
+      await showCard({ kind: 'REMOVE_WATCHLIST' })
+      const button = screen.getByRole('button', { name: '관심 종목에서 삭제' })
+
+      act(() => {
+        button.click()
+        button.click()
+      })
+
+      expect(mockRemove).toHaveBeenCalledTimes(1)
+      expect(screen.getByRole('button', { name: '삭제 중…' })).toBeDisabled()
+      await act(async () => finish())
+      expect(screen.getByText(/관심 종목에서 삭제했습니다/)).toBeInTheDocument()
+    })
+
+    it.each([
+      ['DISABLE_ALERT', '알림 끄기', mockDisableAlert],
+      ['REMOVE_WATCHLIST', '관심 종목에서 삭제', mockRemove],
+    ] as const)('%s 대상이 이미 삭제됐으면 알리고 목록을 새로 고친다', async (kind, action, request) => {
+      request.mockRejectedValue(new ApiError(404, 'WATCHLIST_NOT_FOUND', '관심 종목을 찾을 수 없습니다.'))
+      await showCard({ kind })
+
+      fireEvent.click(screen.getByRole('button', { name: action }))
+
+      expect(await screen.findByText(/관심 종목에서 이미 삭제된 종목입니다/)).toBeInTheDocument()
+      expect(mockRefresh).toHaveBeenCalledTimes(1)
+      expect(screen.queryByRole('button', { name: action })).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['DISABLE_ALERT', '알림 끄기', mockDisableAlert, new ApiError(500, 'INTERNAL_ERROR', '오류'), /알림을 끄지 못했습니다/],
+      ['REMOVE_WATCHLIST', '관심 종목에서 삭제', mockRemove, new TypeError('Failed to fetch'), /삭제하지 못했습니다/],
+      ['REMOVE_WATCHLIST', '관심 종목에서 삭제', mockRemove, new ApiError(401, 'UNAUTHORIZED', '만료'), /로그인이 필요합니다/],
+    ] as const)('%s 요청이 실패하면 안내하고 다시 누를 수 있다', async (kind, action, request, error, message) => {
+      request.mockRejectedValueOnce(error).mockResolvedValueOnce(undefined)
+      await showCard({ kind })
+
+      fireEvent.click(screen.getByRole('button', { name: action }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(message)
+      expect(mockScrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+      expect(mockRefresh).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('button', { name: action }))
+      expect(await screen.findByRole('link', { name: '관심 종목 보기' })).toBeInTheDocument()
+      expect(request).toHaveBeenCalledTimes(2)
+    })
+
+    it('버튼을 누르면 카드에 포커스가 남아 결과로 이어서 이동할 수 있다', async () => {
+      mockDisableAlert.mockResolvedValue({})
+      await showCard()
+
+      fireEvent.click(screen.getByRole('button', { name: '알림 끄기' }))
+      await screen.findByText(/알림을 껐습니다/)
+
+      expect(screen.getByRole('group', { name: '레이크사이드CC 알림 끄기' })).toHaveFocus()
+    })
   })
 
   it('답변에 실패하면 안내하고 실패한 질문은 다음 대화 기록에서 뺀다', async () => {
