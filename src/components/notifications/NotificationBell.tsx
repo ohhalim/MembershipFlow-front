@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bell } from 'lucide-react'
 import { cn } from '@/lib/cn'
@@ -33,6 +33,19 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
   const { showAccessNotice } = useAccessGate()
   const router = useRouter()
   const [open, setOpen] = useState(false)
+  const bellRef = useRef<HTMLButtonElement>(null)
+  const unreadId = useId()
+
+  useEffect(() => {
+    if (!open) return
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      bellRef.current?.focus()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [open])
 
   async function handleSelect(alert: Alert) {
     setOpen(false)
@@ -69,9 +82,12 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
   return (
     <div className={cn('relative', variant === 'sidenav' && 'w-full')}>
       <button
+        ref={bellRef}
         type="button"
         onClick={handleOpen}
         aria-label="알림"
+        aria-expanded={open}
+        aria-describedby={unreadCount > 0 ? unreadId : undefined}
         className={cn(
           'transition-colors',
           variant === 'sidenav'
@@ -89,6 +105,7 @@ export function NotificationBell({ variant = 'sidenav' }: NotificationBellProps)
         </span>
         <span>알림</span>
       </button>
+      {unreadCount > 0 && <span id={unreadId} hidden>읽지 않은 알림 {unreadCount}개</span>}
 
       {open && (
         <>
