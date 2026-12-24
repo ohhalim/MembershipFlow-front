@@ -83,3 +83,14 @@ test('차트 파일을 받지 못해도 가격이 보이고 다시 시도하면 
   await expect(page.locator('.recharts-line-curve')).toBeVisible()
   await expect(page.getByText('차트를 불러오지 못했습니다.')).toHaveCount(0)
 })
+
+test('화면에 쓰지 않는 글꼴 파일을 받지 않는다', async ({ page }) => {
+  await mockAnonymous(page)
+  const fonts: string[] = []
+  page.on('request', (request) => {
+    if (request.resourceType() === 'font') fonts.push(request.url())
+  })
+  await page.goto('/login', { waitUntil: 'networkidle' })
+
+  expect(fonts).toEqual([])
+})
