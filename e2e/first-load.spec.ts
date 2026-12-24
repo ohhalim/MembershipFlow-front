@@ -12,6 +12,8 @@ const course = {
 }
 
 const RESPONSES: Record<string, unknown> = {
+  '/api/v1/courses': { content: [course], last: true, totalElements: 1 },
+  '/api/v1/courses/summary': { updatedToday: 322, risers: 1, fallers: 0, comparedCourses: 166, maxSpreadRate: 2 },
   '/api/v1/courses/28': {
     ...course,
     sources: [{
@@ -93,4 +95,71 @@ test('화면에 쓰지 않는 글꼴 파일을 받지 않는다', async ({ page 
   await page.goto('/login', { waitUntil: 'networkidle' })
 
   expect(fonts).toEqual([])
+})
+
+test.describe('홈 목록 위치', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  const listTitle = (page: Page) => page.getByRole('heading', { name: '회원권 최저가 비교' })
+  const bannerButton = (page: Page) => page.getByRole('button', { name: 'Google로 계속하기' })
+
+  async function holdLateAnswers(page: Page, member: boolean) {
+    let release = () => {}
+    const released = new Promise<void>((resolve) => { release = resolve })
+    await mockAnonymous(page)
+    await page.route('**/api/v1/courses/summary', async (route) => {
+      await released
+      await route.fallback()
+    })
+    await page.route('**/api/v1/auth/me', async (route) => {
+      await released
+      if (member) await route.fulfill({ json: { id: 1, email: 'test@example.com', name: '테스터' } })
+      else await route.fallback()
+    })
+    return () => release()
+  }
+
+  async function topOf(page: Page) {
+    return (await listTitle(page).boundingBox())!.y
+  }
+
+  test('비로그인 방문자는 로그인 안내와 시장 요약이 늦게 와도 목록이 밀리지 않는다', async ({ page }) => {
+    const release = await holdLateAnswers(page, false)
+    await page.goto('/home')
+    await expect(page.getByText('10억 4,500만', { exact: true })).toBeVisible()
+    await expect(bannerButton(page)).toBeHidden()
+    const before = await topOf(page)
+
+    release()
+    await expect(bannerButton(page)).toBeVisible()
+    await expect(page.getByText(/오늘 시세 갱신/)).toBeVisible()
+    expect(await topOf(page)).toBe(before)
+  })
+
+  test('로그인한 적이 있는 브라우저는 로그인 안내 자리를 비우지 않는다', async ({ page }) => {
+    const releaseFirst = await holdLateAnswers(page, true)
+    releaseFirst()
+    await page.goto('/home')
+    await expect(page.getByRole('button', { name: '가격 알림 도우미 열기' })).toBeVisible()
+
+    const release = await holdLateAnswers(page, true)
+    await page.reload()
+    await expect(page.getByText('10억 4,500만', { exact: true })).toBeVisible()
+    const before = await topOf(page)
+
+    release()
+    await expect(page.getByRole('button', { name: '가격 알림 도우미 열기' })).toBeVisible()
+    await expect(page.getByText(/오늘 시세 갱신/)).toBeVisible()
+    expect(await topOf(page)).toBe(before)
+    await expect(bannerButton(page)).toHaveCount(0)
+  })
+
+  test('로그인이 풀린 브라우저에는 로그인 안내가 다시 보인다', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('mf-member', '1'))
+    await mockAnonymous(page)
+    await page.goto('/home')
+
+    await expect(bannerButton(page)).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('mf-member'))).toBeNull()
+  })
 })

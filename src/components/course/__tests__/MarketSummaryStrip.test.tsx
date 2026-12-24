@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { SWRConfig } from 'swr'
 import { MarketSummaryStrip } from '../MarketSummaryStrip'
 import type { MarketSummary } from '@/lib/types'
@@ -62,5 +62,12 @@ describe('MarketSummaryStrip', () => {
     expect(screen.getByText(/상승/)).toBeInTheDocument()
     expect(screen.getByText(/하락/)).toBeInTheDocument()
     expect(screen.queryByText(/2곳 이상 비교/)).not.toBeInTheDocument()
+  })
+  it('기다리는 동안 자리를 잡아 두고 받지 못하면 비운다', async () => {
+    mockGetSummary.mockRejectedValue(new Error('network'))
+    const { container } = renderStrip()
+
+    expect(container.firstChild).toHaveAttribute('aria-hidden', 'true')
+    await waitFor(() => expect(container).toBeEmptyDOMElement())
   })
 })

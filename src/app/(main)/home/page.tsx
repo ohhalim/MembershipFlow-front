@@ -9,22 +9,45 @@ import { MarketSummaryStrip } from '@/components/course/MarketSummaryStrip'
 import { AttendancePopup } from '@/components/attendance/AttendancePopup'
 import { RetryNotice } from '@/components/ui/RetryNotice'
 import { ChoiceButton } from '@/components/ui/ChoiceButton'
+import { InlineScript } from '@/components/ui/InlineScript'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/cn'
 import { useCourseList } from '@/lib/hooks/useCourses'
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue'
 import { replaceUrlParams, useUrlParams } from '@/lib/hooks/useUrlParams'
 import { useAuth } from '@/lib/auth'
+import { hideForMemberScript, rememberMember } from '@/lib/memberHint'
 import { EXCHANGE_COUNT } from '@/lib/exchanges'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
 
+const LOGIN_BANNER_SPACE_ID = 'login-banner-space'
+
 function LoginBanner() {
-  const { isAuthenticated, isLoading, authStatus } = useAuth()
+  const { isLoading, authStatus, error } = useAuth()
+
+  useEffect(() => {
+    if (authStatus === 'authenticated') rememberMember(true)
+    if (authStatus === 'anonymous') rememberMember(false)
+  }, [authStatus])
 
   // 로그인 판정이 끝나기 전에는 배너를 띄우지 않는다 (깜빡임 방지)
-  if (isLoading || isAuthenticated || authStatus === 'unavailable') return null
+  if (isLoading && !error) {
+    return (
+      <>
+        <div id={LOGIN_BANNER_SPACE_ID} className="invisible" suppressHydrationWarning>
+          <LoginBannerCard />
+        </div>
+        <InlineScript code={hideForMemberScript(LOGIN_BANNER_SPACE_ID)} />
+      </>
+    )
+  }
+  if (authStatus !== 'anonymous') return null
 
+  return <LoginBannerCard />
+}
+
+function LoginBannerCard() {
   return (
     <div className="mx-4 my-3 rounded-2xl bg-blue-50 border border-blue-100 px-4 py-3">
       <p className="mb-2.5 text-sm font-bold text-gray-900">관심 회원권이 목표가 이하이면 알려드립니다</p>
