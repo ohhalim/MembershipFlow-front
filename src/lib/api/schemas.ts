@@ -5,6 +5,7 @@ const nullableText = z.string().nullable()
 export const courseSourcePriceSchema = z.object({
   source: z.string(),
   price: z.number(),
+  needsCheck: z.boolean().optional(),
 })
 
 export const courseSchema = z.object({
@@ -41,6 +42,7 @@ const sourcePriceSchema = z.object({
   price: z.number(),
   updatedAt: z.string(),
   isLowest: z.boolean(),
+  needsCheck: z.boolean().optional(),
 })
 
 export const courseDetailSchema = courseSchema.extend({

@@ -21,7 +21,7 @@ import { useAuth } from '@/lib/auth'
 import { ApiError } from '@/lib/api/client'
 import { proposalErrorMessage } from '@/lib/api/agent'
 import { rememberPostLoginPath } from '@/lib/postLoginRedirect'
-import { lowPriceNotice } from '@/lib/lowPriceNotice'
+import { sourcePriceNotice } from '@/lib/lowPriceNotice'
 import { streetAddress } from '@/lib/courseInfo'
 
 const PERIODS: { label: string; value: ChartPeriod }[] = [
@@ -87,10 +87,13 @@ export function CourseDetailClient() {
   const isWatched = !!watchlistItem
   const history = priceChart?.points
   const sources = [...(course?.sources ?? [])].sort(
-    (a, b) => Number(b.isLowest) - Number(a.isLowest) || a.price - b.price,
+    (a, b) =>
+      Number(b.isLowest) - Number(a.isLowest) ||
+      Number(a.needsCheck ?? false) - Number(b.needsCheck ?? false) ||
+      a.price - b.price,
   )
   const lowestSources = sources.filter((source) => source.isLowest)
-  const priceNotice = lowPriceNotice(sources.map((source) => source.price))
+  const priceNotice = sourcePriceNotice(sources)
   const collectedAt = course?.updatedAt ? formatCollectedAt(course.updatedAt) : null
 
   useEffect(() => {
@@ -303,6 +306,9 @@ export function CourseDetailClient() {
                           <span className="text-sm text-gray-700 truncate">{source.sourceName}</span>
                           {source.isLowest && (
                             <Badge variant="blue">최저</Badge>
+                          )}
+                          {source.needsCheck && (
+                            <Badge variant="gray">확인 필요</Badge>
                           )}
                         </div>
                         <p className={cn('text-xs', stale ? 'text-amber-700' : 'text-gray-500')}>
