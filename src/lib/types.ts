@@ -17,6 +17,7 @@ export interface Course {
 export interface CourseSourcePrice {
   source: string
   price: number
+  needsCheck?: boolean
 }
 
 export interface MarketSummary {
@@ -55,6 +56,7 @@ export interface SourcePrice {
   price: number
   updatedAt: string
   isLowest: boolean
+  needsCheck?: boolean
   sourceUrl?: string | null
 }
 

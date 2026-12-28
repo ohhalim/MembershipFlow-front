@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import type { Course } from '@/lib/types'
 import { formatPrice, formatPriceExact } from '@/lib/utils'
-import { lowPriceNotice } from '@/lib/lowPriceNotice'
+import { sourcePriceNotice } from '@/lib/lowPriceNotice'
 import { cn } from '@/lib/cn'
 import { courseDisplayMeta, parseCourseDisplayName } from '@/lib/courseDisplay'
 
@@ -30,15 +30,17 @@ export function CourseCard({ course }: CourseCardProps) {
   const productMeta = displayMeta
     .filter((value) => value !== region)
     .map(contextualizeMembership)
-  const sortedSourcePrices = [...sourcePrices].sort((a, b) => a.price - b.price)
+  const sortedSourcePrices = sourcePrices.filter((item) => !item.needsCheck).sort((a, b) => a.price - b.price)
   const lowestSource = sortedSourcePrices[0]
-  const otherSources = sortedSourcePrices.slice(1)
+  const otherSources = [...sortedSourcePrices.slice(1), ...sourcePrices.filter((item) => item.needsCheck)]
   const displayedPrice = lowestSource?.price ?? latestPrice
   const hasComparison = sortedSourcePrices.length > 1
   const priceDifference = hasComparison
     ? sortedSourcePrices[sortedSourcePrices.length - 1].price - sortedSourcePrices[0].price
     : null
-  const priceNotice = lowPriceNotice(sortedSourcePrices.map(({ price }) => price))
+  const priceNotice = sourcePriceNotice(
+    sourcePrices.map(({ source, price, needsCheck }) => ({ sourceName: source, price, needsCheck })),
+  )
 
   return (
     <Link
@@ -109,6 +111,7 @@ export function CourseCard({ course }: CourseCardProps) {
                 >
                   <strong className="font-semibold text-gray-800">{sourcePrice.source}</strong>{' '}
                   <span className="tabular-nums">{formatPriceExact(sourcePrice.price)}</span>
+                  {sourcePrice.needsCheck && <span className="ml-1 text-amber-800">확인 필요</span>}
                 </span>
               ))}
             </div>
