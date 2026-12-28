@@ -17,7 +17,7 @@ describe('LoginPage', () => {
   it('서비스 소개 텍스트를 렌더링한다', () => {
     render(<LoginPage />)
     expect(screen.getByText('MembershipFlow')).toBeInTheDocument()
-    expect(screen.getByText('8개 회원권 거래소 시세를 한눈에 비교')).toBeInTheDocument()
+    expect(screen.getByText('6개 회원권 거래소 시세를 한눈에 비교')).toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveClass('lg:grid-cols-[1.15fr_0.85fr]')
   })
 
