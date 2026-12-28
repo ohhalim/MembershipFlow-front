@@ -71,6 +71,32 @@ describe('CourseCard', () => {
     ).toBeInTheDocument()
   })
 
+  it('확인이 필요한 가격은 최저가와 가격 차이에서 빼고 따로 표시한다', () => {
+    render(
+      <CourseCard
+        course={{
+          ...mockCourse,
+          latestPrice: 490_000_000,
+          sourcePrices: [
+            { source: '프리미엄회원권', price: 300_000_000, needsCheck: true },
+            { source: '동부회원권', price: 490_000_000, needsCheck: false },
+            { source: '동아골프', price: 520_000_000, needsCheck: false },
+          ],
+        }}
+      />,
+    )
+    const lowest = screen.getByText('2개 거래소 중 최저가').parentElement
+    expect(lowest).toHaveTextContent('동부회원권')
+    expect(lowest).toHaveTextContent('4억 9,000만')
+    expect(screen.getByText('3,000만원')).toBeInTheDocument()
+    expect(screen.getByText('확인 필요').parentElement).toHaveTextContent('프리미엄회원권 3억')
+    expect(
+      screen.getByText(
+        '프리미엄회원권 시세는 다른 거래소보다 39% 낮아 최저가에서 뺐습니다. 거래소에 먼저 확인해 보세요.',
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('최저가와 기준이 다른 등락률은 목록에 표시하지 않는다', () => {
     render(<CourseCard course={mockCourse} />)
     expect(screen.queryByText('▲ 2.5%')).not.toBeInTheDocument()
