@@ -33,7 +33,7 @@ describe('MarketSummaryStrip', () => {
     renderStrip()
 
     expect(await screen.findByText('62')).toBeInTheDocument()
-    expect(screen.getByText('8개 거래소 비교')).toBeInTheDocument()
+    expect(screen.getByText('6개 거래소 비교')).toBeInTheDocument()
     expect(screen.getByText(/2곳 이상 비교/)).toHaveTextContent('2곳 이상 비교 62개')
     expect(screen.getByText(/오늘 시세 갱신/)).toHaveTextContent('오늘 시세 갱신 448개')
     // 최대 격차율은 개별 소스 데이터 오류가 지배적이라 헤드라인에 노출하지 않음
@@ -56,7 +56,7 @@ describe('MarketSummaryStrip', () => {
     renderStrip()
 
     expect(await screen.findByText('132')).toBeInTheDocument()
-    expect(screen.getByText('8개 거래소 비교 중')).toBeInTheDocument()
+    expect(screen.getByText('6개 거래소 비교 중')).toBeInTheDocument()
     expect(screen.getByText('3')).toBeInTheDocument()
     expect(screen.getByText('5')).toBeInTheDocument()
     expect(screen.getByText(/상승/)).toBeInTheDocument()
